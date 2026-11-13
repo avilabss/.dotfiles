@@ -65,13 +65,14 @@ You can always steer: "skip the review", "review only, don't fix", "plan first",
 |---|---|---|
 | [`dev`](../opencode/.config/opencode/agents/dev.md) | Default. Plans when needed, edits, runs, verifies and reports | `claude-agent/opus#high` |
 | [`reviewer`](../opencode/.config/opencode/agents/reviewer.md) | One read-only pass over a finished change; can run tests | `openai/gpt-6-astra#high` |
-| [`final-review`](../opencode/.config/opencode/agents/final-review.md) | Once, before a draft MR is opened: is the whole deliverable ready for you? Reruns the checks itself | `claude-agent/claude-fable-5-2#high` |
-| [`big-brain`](../opencode/.config/opencode/agents/big-brain.md) | Second opinion on a hard problem or an expensive decision | `claude-agent/claude-fable-5-2#xhigh` |
+| [`final-review`](../opencode/.config/opencode/agents/final-review.md) | Once, before a draft MR is opened: is the whole deliverable ready for you? Reruns the checks itself | `claude-agent/fable#high` |
+| [`big-brain`](../opencode/.config/opencode/agents/big-brain.md) | Second opinion on a hard problem or an expensive decision | `claude-agent/fable#xhigh` |
 
 The author and the reviewer are on different vendors on purpose, so one model's
 blind spots get a second look, and the final check is a third model again. The fast model does the interactive work and the
-slower one makes its single review pass. `opus` is the Claude CLI's name for the
-current Opus (5.5 today) and moves when a new one ships.
+slower one makes its single review pass. `opus` and `fable` are the Claude CLI's names
+for the current Opus and Fable (5.5 and 5.2 today); they move when a new one
+ships, and the CLI drops the versioned id for whichever model is current.
 
 To change a model, edit the `model:` line in the agent's file and restart
 OpenCode. The hidden `title` agent's model is in `opencode.json`.

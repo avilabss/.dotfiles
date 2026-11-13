@@ -1,7 +1,7 @@
 ---
 description: Last check before work goes to a human reviewer; says whether it is ready.
 mode: subagent
-model: claude-agent/claude-fable-5-2#high
+model: claude-agent/fable#high
 permissions:
   - action: edit
     resource: "*"

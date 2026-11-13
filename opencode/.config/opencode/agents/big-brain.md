@@ -1,7 +1,7 @@
 ---
 description: Second opinion on a hard problem or an expensive decision.
 mode: subagent
-model: claude-agent/claude-fable-5-2#xhigh
+model: claude-agent/fable#xhigh
 permissions:
   - action: subagent
     resource: "*"
