@@ -48,17 +48,16 @@ Optional roles are skipped unless you use `--all` or select their tag.
 
 | Tag | Purpose | Platforms |
 |---|---|---|
-| `opencode` | OpenCode and this repository's agent configuration | All supported platforms |
+| `opencode` | This repository's OpenCode agent configuration (links it; does not install OpenCode) | All supported platforms |
 | `openchamber` | OpenCode web/PWA workspace | All supported platforms |
 | `ghostty` | Ghostty and its stowed configuration | All supported platforms |
 | `google-chrome` or `chrome` | Google Chrome | All supported platforms |
 | `zen` or `zen-browser` | Zen Browser | All supported platforms |
-| `flameshot` | Screenshots | All supported platforms |
-| `openwhispr` | Voice dictation and system-wide text insertion | Linux, x86_64 |
+| `flameshot` | Screenshots | Linux |
 | `docker` | Docker on Linux or OrbStack on macOS | All supported platforms |
 | `ssh` | OpenSSH server and firewall setup | Linux |
 | `xrdp` | RDP server | Linux |
-| `qemu` | QEMU guest agent | Linux |
+| `qemu` | QEMU guest agent | Linux virtual machines |
 | `sunshine` | Sunshine game-streaming server | All supported platforms |
 
 Some configured packages are unavailable on certain distributions, releases,
@@ -69,11 +68,9 @@ skips it, and reports the failure without stopping the rest of the setup.
 
 - [Neovim](docs/neovim.md): first launch, language tooling, keymaps, plugin
   management, and troubleshooting.
-- [OpenCode](docs/opencode.md): first authentication, the agent workflow,
-  architect-invoked expert help and scoped review follow-ups,
-  commands (including the audit-first [`/simplify`](docs/opencode.md#commands)),
-  skills, models, server helpers, and security boundaries.
-  Includes [REA binary/APK analysis](docs/opencode.md#reverse-engineering-with-rea)
+- [OpenCode](docs/opencode.md): first authentication, how the agents work,
+  commands, skills, models and running OpenChamber. Includes
+  [REA binary/APK analysis](docs/opencode.md#reverse-engineering-with-rea)
   using existing Ghidra and Java installations (`rea-setup` is an explicit opt-in).
 - [Sunshine](docs/sunshine.md): unattended Fedora host setup with NVIDIA, KDE
   Plasma, Wayland, SDDM, and Moonlight.
@@ -86,20 +83,26 @@ Package lists live in:
 - Debian/Ubuntu: `ansible/group_vars/debian.yml`
 - Fedora: `ansible/group_vars/fedora.yml`
 
-## Set up OpenCode
+## Set up OpenChamber and OpenCode
 
-Install OpenCode and stow its configuration:
+OpenChamber is the interface and runs OpenCode underneath. Install OpenCode with
+its [official installer](https://opencode.ai/v2/install) first, since neither
+OpenChamber nor this repository installs it. Then install OpenChamber and link
+the configuration:
 
 ```bash
-./bootstrap.sh --tags opencode
+./bootstrap.sh --tags opencode,openchamber
 ```
 
-Run `opencode`, enter `/connect`, choose **OpenAI (ChatGPT Plus/Pro)**, and
-complete browser OAuth. Credentials stay outside this repository at
-`~/.local/share/opencode/auth.json`.
+Once the configuration is linked, edits to this checkout are live, so run
+`openchamber restart` after changing it.
+
+Connect **OpenAI** (ChatGPT sign-in) and **Claude Agent** (Claude Code login) from
+OpenChamber's provider settings, or with `/connect` in the `opencode` terminal UI.
+Accounts are saved in the server's SQLite database, outside this repository.
 
 Continue with the [OpenCode guide](docs/opencode.md) before starting an agent
-workflow or exposing either server helper on the network.
+session or opening OpenChamber to your network.
 
 ## After installation
 

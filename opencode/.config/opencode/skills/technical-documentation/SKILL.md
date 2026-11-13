@@ -5,25 +5,33 @@ description: Use when planning, writing, or reviewing substantial technical docu
 
 # Technical documentation
 
-Help a specific reader understand or accomplish something accurately. Apply this
-workflow to the authorized work, not as a reason to expand its scope. A small API
-reference can be complete without becoming a tutorial; trivial code does not
-need encyclopedic docstrings or a new documentation suite.
+Help a specific reader understand or do something, accurately. Apply this to the
+work you were asked to do; it is not a reason to grow it. A small API reference
+can be complete without becoming a tutorial, and trivial code needs no essay.
 
 ## Establish the reader task
 
 Before substantial writing, identify:
 
-- Audience and prerequisite knowledge, tools, access, and environment.
-- Reader goal and the observable result or question the document must answer.
-- For workflow instructions, the normal user journey and target environment the
-  example actually establishes. A component demo must not imply end-to-end proof.
-- Document type and its existing authoritative home, including relevant links.
+- Who is reading and what they already have: knowledge, tools, access, environment.
+- What they want to achieve, and the observable result or answered question that
+  tells them they are done.
+- For instructions, the normal journey and the environment your example actually
+  covers. A component demo must not imply end-to-end proof.
+- What kind of document this is and where it already lives.
 
-Inspect repository guidance, source, tests, and primary documentation to resolve
-facts before asking the user. Ask only for missing material decisions. Preserve
-the repository's tone and structure; update the existing home rather than
-creating parallel explanations that will drift.
+Decide the order before drafting: what the reader needs first, what follows, and
+what result closes the task. Start with the reader's problem, not a list of
+components. Say who does what and what causes what. Keep precise terms and
+connect new ideas to ones the reader already knows.
+
+When adding to an existing document, read the surrounding text first and read old
+and new together afterwards. Match its register, terms, assumed knowledge and
+structure without copying its mistakes. Update the existing home rather than
+creating a parallel explanation that will drift.
+
+Resolve facts from the repository, source, tests and primary documentation before
+asking the user. Ask only for decisions you can't find.
 
 ## Choose what to teach
 
@@ -37,30 +45,20 @@ Use the distinctions in Django's
 | Topic explanation | Understand a concept or constraint | The reader can explain the mental model, why it works this way, and relevant tradeoffs |
 | Reference | Look up an exact contract | Inputs, outputs, defaults, guarantees, supported versions, and failure behavior are precise where relevant |
 
-Link between these types instead of mixing every type into every page or
-duplicating reference material. Do not import Django's tooling or formatting
-rules into another repository. An accurate, focused API reference needs no
-tutorial, but a newcomer guide missing setup or a usable result is incomplete.
+Link between these types rather than mixing them all into one page. An accurate,
+focused reference needs no tutorial; a newcomer guide without setup or a usable
+result is incomplete.
 
-For an MR, explain changed behavior and how another contributor can accept it.
-For a proposal, walk through the proposed normal flow: who initiates it, what
-handles each step and how the result reaches the user. Separate settled choices,
-assumptions and open decisions; a proposal can expose an unresolved choice
-without pretending the mechanism is decided or that implementation is released.
+For an MR, explain the changed behaviour and how another contributor can accept
+it. For a proposal, walk through the normal flow: who starts it, what handles each
+step and how the result reaches the user. Keep what is settled, what is assumed
+and what is still open apart.
 
-Teach the mental model the reader needs next, not an inventory of components.
-For an extension example, explain what can be extended and why before naming
-the registration file. Retain useful foundations even when they apply elsewhere,
-and connect them to the local task. Group meaning with headings, paragraphs,
-lists and whitespace rather than line quotas. Shared prose defaults live in
-[global guidance](../../AGENTS.md#writing-voice); this skill owns reader tasks,
-technical accuracy and explanation checks.
-
-Describe the current mechanism directly. Keep historical alternatives where they
-explain a decision, rather than repeating what the system is not in each setup
-step. Preserve a contrast when it prevents a likely mistake, explains a tradeoff
-or protects a safety boundary. Specialist references can carry deeper detail,
-but must not hide prerequisites, failure recovery or an essential open decision.
+Teach the mental model the reader needs next. For an extension example, explain
+what can be extended and why before naming the registration file. Describe the
+current mechanism directly. Keep history only where it explains a decision, and
+keep a contrast only when it prevents a likely mistake or protects a safety
+boundary.
 
 Before drafting or assessing substantial output, read the matching example:
 [proposal](references/examples.md#explain-a-proposal-with-an-open-decision),
@@ -69,102 +67,49 @@ Before drafting or assessing substantial output, read the matching example:
 [setup explanation](references/examples.md#turn-an-inventory-into-a-reader-explanation),
 or [comment and control flow](references/examples.md#a-comment-that-preserves-a-constraint).
 For code grouping, also read [the grouping contrast](references/examples.md#group-code-by-meaning).
-Read only the relevant sections. They demonstrate reader tasks and reasoning,
-not mandatory wording, shapes or facts to copy into another project.
+Read only the relevant section. The examples show reasoning, not wording to copy.
 
 ## Keep claims and examples honest
 
-- Verify claims against the relevant source and primary documentation. Preserve
-  assumptions and supported versions when they affect the result. Never invent
-  usage history, research, measured outcomes, rejected alternatives, or rationale.
-- Give commands enough context to use safely: working directory, prerequisites,
-  placeholders, permissions, side effects, and expected outcomes as relevant.
-  Preserve authentication, tenant, secret, path, and other safety boundaries.
-  Where failure matters, explain how to recognize it and recover without
-  destructive retries or bypassing safeguards.
-- Validate examples to their risk: inspect source/contracts, check syntax, and
-  exercise representative behavior in an authorized safe environment when
-  appropriate. Do not install dependencies, mutate live systems, or run examples
-  outside the task's authority just to improve an evidence claim.
-- Report the actual commands/checks and results, what was not run, and unmet
-  environment requirements. Label invented illustrations and unexecuted examples.
-  A documentation build checks structure; it proves neither that examples work
-  nor that a reader can learn from them. Missing required evidence blocks approval
-  under the shared review contract, rather than becoming an optimistic caveat.
+- Check claims against the source and primary documentation. Keep the assumptions
+  and supported versions that affect the result. Never invent usage history,
+  research, measurements, rejected alternatives or rationale.
+- Give commands enough context to run safely: working directory, prerequisites,
+  placeholders, permissions, side effects and the expected result. Where failure
+  matters, say how to recognise it and recover without destructive retries.
+- Validate examples in proportion to their risk: inspect the source, check the
+  syntax, and run representative behaviour where that is safe and within the
+  task. Don't install things or touch live systems just to strengthen a claim.
+- Say what you ran, what you didn't and what the environment lacked. Label
+  invented illustrations and unexecuted examples. A docs build checks structure;
+  it doesn't show that an example works or that a reader can learn from it.
 
 ## Explain code where the knowledge belongs
 
 Comments and docstrings should preserve useful local invariants and explain why
 an unusual design is necessary. Document relevant ordering, lifecycle, ownership,
-failure constraints, and tempting unsafe alternatives, not what the syntax says.
-Public contracts describe relevant input/output, guarantees, and failures.
-Remove stale explanations when behavior changes; do not add commentary to
-self-explanatory code for coverage.
+failure constraints and tempting unsafe alternatives, not what the syntax says.
+Public contracts describe relevant input and output, guarantees and failures.
+Remove stale explanations when behaviour changes, and don't add commentary to
+self-explanatory code.
 
-Put cross-cutting decisions in existing tracked architecture documentation or a
-focused decision record when warranted, and link from local code. Follow the
-project's file ownership rules; this skill grants no authority to edit protected
-architecture files. Do not repeat the whole decision at every call site.
+Put cross-cutting decisions in the project's existing architecture documentation
+or a focused decision record, and link to it from the code rather than repeating
+the whole decision at every call site.
 
-## Check with a fresh reader
+## Read it cold
 
-For substantial new or reworked documentation, the developer must request a
-fresh-context check through an existing reviewer, normally as part of the dual
-review. A self-pass is preparation, not an independent cold read. Keep phase,
-same-state dual approval, and escalation rules in the shared agent contracts.
+Before calling it done, reread the result as someone who has seen neither the
+code nor the conversation, starting from the page a real reader would start from.
+Can they find the first step, follow each action to an observable result and
+recover from the likely failure? Fix missing prerequisites, unusable examples and
+gaps in the explanation; leave cosmetic preferences.
 
-1. Give the reviewer the intended audience, reader goal and prerequisites, entry
-   document, and a short direct read-only authority boundary. No edits, mutating
-   commands, experiments, external actions, or approval are authorized in this
-   reader stage. Do not supply the Task Brief, diff rationale, an author's
-   walkthrough, or a forced contract-first reading sequence.
-   If entry text and explanatory notes share a file, supply an explicit safe read
-   range or a separate entry artifact. Metadata must not teach the answer.
-   Use neutral goals appropriate to the document: identify the flow, prerequisites,
-   decisions still open, acceptance steps or recovery, without naming the answer
-   the reader is supposed to discover. Before the reader stage, record the source
-   facts and essential answers separately; withhold that record from the reader.
-2. Use a new reviewer context, not a resumed session that already learned the
-   explanation. The reviewer first follows the durable reader path and emits
-   initial observations, including missing steps, mental models, or contracts,
-   before opening the Task Brief, explanatory diff rationale, or author notes.
-   Then use the [developer's explicit bootstrap procedure](../../agents/developer.md#review-instruction-delivery)
-   before the brief/diff-based full specification, correctness, and scope review.
-   The cold read is not a replacement for those duties or for verified loading.
-3. Have the reviewer demonstrate a representative reader task from the deliverable
-   and its naturally linked reader docs, before consulting source or author notes.
-   Record which answers were explicit, inferred, ambiguous or missing, and where
-   the text supports them. Later expertise or source inspection cannot be credited
-   as an explanation the output supplied. For a reference, the task can be resolving
-   a contract question from the page. For instructions requiring unavailable
-   dependencies, credentials, edits, or external effects, trace the steps without
-   executing them and explicitly report that limit, rather than bypassing
-   authorization.
-4. Report inputs used, prior exposure, task attempted, observed gaps, and what
-   could not be demonstrated. After observations, developer compares them with the
-   withheld expectations; the full reviewer independently checks correctness against
-   source. Developer verifies the order and complete loading using the linked
-   delivery procedure, not a final assertion. Disclose unavoidable
-   system/catalog/ambient exposure; do not call injected answers independently
-   discovered. Scope the check to what can genuinely be assessed, or request a
-   fresh context if the target explanation was supplied. Unavailable capability,
-   contaminated evidence, or unverified order must be disclosed and remedied;
-   otherwise report blocked work with an owner and next action, not a fictitious
-   cold-read pass. Do not inspect private reasoning or retain raw sensitive sessions.
-
-Make missing prerequisites, unusable examples, material missing explanation, and
-inability to reach the stated reader goal actionable findings: identify where,
-the reader impact, and the correction or evidence needed. Separate correctness
-and comprehension failures from cosmetic preferences. Author/developer owns
-fixes; reviewers are not replacement writers. If AI cannot meet the bar, report
-the specific human input or manual writing needed through the existing escalation
-path instead of lowering the bar or transferring the obligation to a reviewer.
-An AI cold read cannot certify human understanding or ownership.
+For onboarding or other high-stakes docs, ask `reviewer` to attempt the reader's
+task from the entry page alone and report where it got stuck. An AI read cannot
+tell you a human will understand it; say so where that matters.
 
 ## Optional prose editing
 
-`unslop` can help polish prose after the technical structure and facts are sound.
-Technical accuracy, necessary terminology, qualified uncertainty, foundational
-explanation, and repository tone take precedence. Read its
-[editing guidance](../unslop/SKILL.md) when using it; prose-origin detection is not
-acceptance evidence.
+`unslop` can polish prose once the structure and facts are sound. Accuracy,
+necessary terms, honest uncertainty and the repository's tone come first.

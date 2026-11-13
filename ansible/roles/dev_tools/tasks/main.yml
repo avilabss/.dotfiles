@@ -19,7 +19,9 @@
   failed_when: false
 
 - name: Install Rust via rustup
-  ansible.builtin.shell: curl --proto '=https' --tlsv1.2 -sSf {{ rustup_install_url }} | sh -s -- -y
+  ansible.builtin.shell: set -o pipefail && curl --proto '=https' --tlsv1.2 -sSf {{ rustup_install_url }} | sh -s -- -y
+  args:
+    executable: /bin/bash
   when:
     - rustup_check.rc != 0
     - ansible_facts['os_family'] != 'Darwin'
@@ -32,7 +34,9 @@
   failed_when: false
 
 - name: Install uv
-  ansible.builtin.shell: curl -LsSf {{ uv_install_url }} | sh
+  ansible.builtin.shell: set -o pipefail && curl -LsSf {{ uv_install_url }} | sh
+  args:
+    executable: /bin/bash
   when:
     - uv_check.rc != 0
     - ansible_facts['os_family'] != 'Darwin'
@@ -45,5 +49,7 @@
   failed_when: false
 
 - name: Install Poetry
-  ansible.builtin.shell: curl -sSL {{ poetry_install_url }} | python3 -
+  ansible.builtin.shell: set -o pipefail && curl -fsSL {{ poetry_install_url }} | python3 -
+  args:
+    executable: /bin/bash
   when: poetry_check.rc != 0

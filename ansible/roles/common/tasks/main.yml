@@ -11,48 +11,43 @@
   ansible.builtin.include_tasks: fedora.yml
   when: "'fedora' in group_names"
 
-- name: Create backup directory
-  ansible.builtin.file:
-    path: "{{ ansible_facts['env']['HOME'] }}/.dotfiles_backup/{{ ansible_facts['date_time']['iso8601_basic_short'] }}"
-    state: directory
-    mode: "0755"
-  register: backup_dir
-
 - name: Check for conflicting dotfiles
   ansible.builtin.stat:
     path: "{{ ansible_facts['env']['HOME'] }}/{{ item }}"
   loop: "{{ stow_conflict_files }}"
   register: conflict_check
 
-- name: Create backup subdirectories for nested conflict files
+# A backup directory is created only when a real file is in stow's way.
+- name: Select real files that would block stow
+  ansible.builtin.set_fact:
+    stow_conflicts: >-
+      {{ conflict_check.results
+         | selectattr('stat.exists')
+         | rejectattr('stat.islnk')
+         | map(attribute='item')
+         | list }}
+    stow_backup_dir: "{{ ansible_facts['env']['HOME'] }}/.dotfiles_backup/{{ ansible_facts['date_time']['iso8601_basic_short'] }}"
+
+- name: Create backup directories for conflicting dotfiles
   ansible.builtin.file:
-    path: "{{ backup_dir.path }}/{{ item.item | dirname }}"
+    path: "{{ stow_backup_dir }}/{{ item | dirname }}"
     state: directory
     mode: "0755"
-  loop: "{{ conflict_check.results }}"
-  when: item.stat.exists and not item.stat.islnk and '/' in item.item
-  loop_control:
-    label: "{{ item.item }}"
+  loop: "{{ stow_conflicts }}"
 
 - name: Back up conflicting dotfiles
   ansible.builtin.copy:
-    src: "{{ ansible_facts['env']['HOME'] }}/{{ item.item }}"
-    dest: "{{ backup_dir.path }}/{{ item.item }}"
+    src: "{{ ansible_facts['env']['HOME'] }}/{{ item }}"
+    dest: "{{ stow_backup_dir }}/{{ item }}"
     remote_src: true
     mode: preserve
-  loop: "{{ conflict_check.results }}"
-  when: item.stat.exists and not item.stat.islnk
-  loop_control:
-    label: "{{ item.item }}"
+  loop: "{{ stow_conflicts }}"
 
 - name: Remove conflicting files so stow can take over
   ansible.builtin.file:
-    path: "{{ ansible_facts['env']['HOME'] }}/{{ item.item }}"
+    path: "{{ ansible_facts['env']['HOME'] }}/{{ item }}"
     state: absent
-  loop: "{{ conflict_check.results }}"
-  when: item.stat.exists and not item.stat.islnk
-  loop_control:
-    label: "{{ item.item }}"
+  loop: "{{ stow_conflicts }}"
 
 - name: Stow dotfile packages
   ansible.builtin.command: stow -R {{ item }}

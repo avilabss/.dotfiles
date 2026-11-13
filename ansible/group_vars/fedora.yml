@@ -11,6 +11,7 @@ common_packages:
   - fontconfig
   - btop
   - ripgrep
+  - wl-clipboard
   - fastfetch
 
 dev_tool_packages:
@@ -18,8 +19,12 @@ dev_tool_packages:
   - gcc-c++
   - make
   - golang
-  - nodejs
-  - npm
+  # Node 24, because OpenChamber requires 24.14 or newer and Fedora's default
+  # `nodejs` is still 22. The -bin packages own /usr/bin/node and /usr/bin/npm.
+  - nodejs24
+  - nodejs24-bin
+  - nodejs24-npm
+  - nodejs24-npm-bin
   - python3
   - python3-pip
   - pipx
@@ -31,10 +36,6 @@ chrome_url: "https://dl.google.com/linux/direct/google-chrome-stable_current_x86
 flameshot_package: flameshot
 zen_browser_flatpak_package: flatpak
 
-openwhispr_packages:
-  - wl-clipboard
-openwhispr_asset_pattern: "linux-x86_64\\.rpm$"
-
 ssh_packages:
   - openssh-server
   - firewalld
@@ -44,6 +45,7 @@ sunshine_firewall_packages:
 
 xrdp_packages:
   - xrdp
+  - firewalld
 
 qemu_packages:
   - qemu-guest-agent

@@ -13,10 +13,8 @@ common_packages:
   - wget
 
 brew_casks:
-  - legcord
   - font-jetbrains-mono-nerd-font
 
-flameshot_cask: flameshot
 google_chrome_cask: google-chrome
 ghostty_cask: ghostty
 zen_browser_cask: zen

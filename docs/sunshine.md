@@ -59,7 +59,7 @@ Include `https://` and port `47990`. Add only origins you trust, and record the
 previous list for rollback. If you need more than one trusted host name, add a
 YAML list item for each one rather than allowing a broad network origin.
 
-Also record whether firewalld and the two Sunshine rules exist before the role
+Also record whether firewalld and the three Sunshine rules exist before the role
 runs. Query the active daemon when available, or query the permanent
 configuration offline when the service is inactive:
 
@@ -71,15 +71,19 @@ if systemctl is-active --quiet firewalld; then
   sudo firewall-cmd --permanent --zone="$FIREWALL_ZONE" \
     --query-port=47984-47990/tcp
   sudo firewall-cmd --permanent --zone="$FIREWALL_ZONE" \
+    --query-port=48010/tcp
+  sudo firewall-cmd --permanent --zone="$FIREWALL_ZONE" \
     --query-port=47998-48000/udp
 elif command -v firewall-offline-cmd >/dev/null; then
   FIREWALL_ZONE="$(sudo firewall-offline-cmd --get-default-zone)"
   sudo firewall-offline-cmd --zone="$FIREWALL_ZONE" \
     --query-port=47984-47990/tcp
   sudo firewall-offline-cmd --zone="$FIREWALL_ZONE" \
+    --query-port=48010/tcp
+  sudo firewall-offline-cmd --zone="$FIREWALL_ZONE" \
     --query-port=47998-48000/udp
 else
-  printf '%s\n' 'firewalld absent; both rules are absent'
+  printf '%s\n' 'firewalld absent; all rules are absent'
 fi
 printf 'default zone: %s\n' "${FIREWALL_ZONE:-not installed}"
 ```
@@ -400,6 +404,8 @@ that range:
 ```bash
 sudo firewall-cmd --permanent --zone=<recorded-zone> \
   --remove-port=47984-47990/tcp
+sudo firewall-cmd --permanent --zone=<recorded-zone> \
+  --remove-port=48010/tcp
 sudo firewall-cmd --permanent --zone=<recorded-zone> \
   --remove-port=47998-48000/udp
 sudo firewall-cmd --reload

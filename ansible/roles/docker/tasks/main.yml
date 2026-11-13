@@ -3,10 +3,25 @@
   ansible.builtin.include_tasks: macos.yml
   when: "'macos' in group_names"
 
-- name: Include Debian Docker tasks
-  ansible.builtin.include_tasks: debian.yml
-  when: "'debian' in group_names"
+- name: Install Docker on Linux
+  when: "'macos' not in group_names"
+  block:
+    - name: Include Debian Docker tasks
+      ansible.builtin.include_tasks: debian.yml
+      when: "'debian' in group_names"
 
-- name: Include Fedora Docker tasks
-  ansible.builtin.include_tasks: fedora.yml
-  when: "'fedora' in group_names"
+    - name: Include Fedora Docker tasks
+      ansible.builtin.include_tasks: fedora.yml
+      when: "'fedora' in group_names"
+
+  rescue:
+    - name: Track failed Docker install
+      ansible.builtin.set_fact:
+        dotfiles_failed_packages: "{{ (dotfiles_failed_packages | default([])) + ['docker'] }}"
+
+    - name: Warn about failed Docker install
+      ansible.builtin.debug:
+        msg: >-
+          Docker could not be installed from its repository on
+          {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }} /
+          {{ ansible_facts.architecture }}; continuing without it.

@@ -1,7 +1,0 @@
----
-- name: Install Flameshot cask
-  community.general.homebrew_cask:
-    name: "{{ flameshot_cask }}"
-    state: present
-  environment:
-    PATH: "/opt/homebrew/bin:{{ ansible_env.PATH }}"

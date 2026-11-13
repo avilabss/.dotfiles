@@ -14,6 +14,11 @@ and exact reviewed revisions/state across the effort, including relevant
 unchanged providers/consumers. Individual repository or task approvals do not
 replace cumulative review.
 
+Draft MR descriptions locally along with the change, including manual acceptance
+steps, required visuals and known gaps. Use the actual templates and relationship
+rules below. Real URLs that don't exist yet stay marked as pending in the draft;
+never invent one or publish just to obtain one.
+
 A local draft or readiness report authorizes no external action. Pushes, MR
 creation/updates, feedback posting, ticket edits, approvals, merging, publication,
 and CI retry/cancellation each remain subject to the user's authorized scope.
@@ -48,6 +53,11 @@ plugin MRs first leaves those relationships unavailable.
 5. Reconcile pushed refs, MR/ticket links and locks before declaring publication
    complete or starting [SBC reset/deployment](sbc-testing.md#complete-publication-before-device-operations).
    Report outstanding checks using that same description guidance.
+
+Read back the published descriptions, relationships and exact refs. Filling in real
+URLs and relationship links is expected. Anything else that changes at publication
+(acceptance steps, support claims, dependency refs, source) is a new change to
+check, not a link fix. Publishing never waives project review or CI.
 
 Never publish a consumer ref to an unpushed provider. For later changes, push the
 provider first, refresh the consumer's lock-resolved commit, push the consumer,
@@ -89,27 +99,34 @@ the ticket's core, plugin, and library changes there. Use its existing headings
 and managed sections, not a second readiness form. The description serves human
 review and feature acceptance, not as an internal verification inventory.
 
-Before drafting or assessing substantial description/manual-testing text, read
-the [MR example](../../technical-documentation/references/examples.md#write-an-mr-for-another-reviewer)
-and apply the [shared audience boundary](../../../AGENTS.md#audience-and-evidence).
+Before drafting substantial description or manual-testing text, read the
+[hypothetical MR example](../../technical-documentation/references/examples.md#write-an-mr-for-another-reviewer).
 Write for another person's supported setup, often their own OPi, not the author's
 private remote-compute worker. Keep relevant platform/revision facts and genuine
 testing gaps; private artifact links must not be required reproduction inputs.
 
-- **What**: briefly explain the changed behavior and affected scope.
-- **Why / How**: explain the problem, approach and major decisions concisely.
+- **What**: state precisely what behavior changes and its affected scope.
+- **Why**: lead with the actual linked tickets/work items; use closing syntax only
+  when this MR fulfills their closure criteria. Add useful problem/rationale context,
+  especially for additions not already justified by a ticket, rather than repeating it.
+- **How**: explain the approach and consequential decisions at the depth the ticket
+  and change need, not a fixed length or exhaustive file inventory. Keep Why and How as
+  separate template headings, not a combined section.
   Link durable architectural detail rather than copying it. For substantial
   changes, give a short reading order and identify risky paths. Do not include
   a session diary or successive simplification/progress history.
 - **Testing**: give human **manual feature acceptance** steps: minimum needed
   setup, meaningful actions and observable expected results. Select applicable
-  routes, not all by rote: Sandbox Testing Instructions when the sandbox is
-  suitable; Developer Testing Instructions for local setup when needed, or OPi
-  when hardware is required; Common Testing Instructions for shared actions.
-  Link existing setup docs when adequate. Necessary setup commands are fine;
-  project-owned Compose/SBC instructions remain valid, unlike personal worker
-  allocation, snapshot or synchronization steps. Do not make an allocated device's
-  destructive reset procedure a routine acceptance prerequisite.
+  routes, not all by rote: Sandbox Testing Instructions for suitable sandbox/container
+  behavior; Developer Testing Instructions for local setup when needed, or hardware
+  such as an OPi for actual device/runtime behavior. Use Common Testing Instructions
+  only for genuinely shared actions when multiple routes are selected. Link current
+  authoritative setup docs; discover prerequisites, commands and worktree-specific URLs
+  using the [current-source rule](../SKILL.md#discover-current-commands-and-setup),
+  not an old MR's recipe. Include only necessary revision-verified commands, not a
+  durable cookbook or personal worker allocation, snapshot or synchronization steps.
+  Do not make an allocated device's destructive reset a routine acceptance prerequisite.
+  Separate expected outcomes from observed results; never imply unexecuted checks passed.
   Automated suite-running recipes, test counts/logs, generations/hashes and
   historical proof inventories are not the default human testing content.
   CI owns automated results. Do not manually edit Sandbox Hosting.
@@ -119,18 +136,21 @@ testing gaps; private artifact links must not be required reproduction inputs.
   do not invent a working environment or claim unobserved success. Link relevant
   issues/jobs for deep failure diagnosis instead of copying it into the prose.
 
+Omit unused optional sections, empty testing routes and template prompts rather than
+leaving placeholders or N/A scaffolding. Keep the required Before Merge Checklist and
+automation-owned Sandbox Hosting section; coordinated plugin descriptions retain their
+relationship-only exception above. Let ticket complexity and the selected acceptance
+route determine the description's depth, not a mandatory inventory or length cap.
+
 GitLab's Draft status already tells readers this is a draft. Put actionable gaps
 briefly in the relevant template section, not an opening AI-readiness disclaimer
 or repeated AI-versus-human approval language. Replace stale text rather than
 appending progress reports. Approval requirements belong in the workflow and
 checklist below.
 
-Concise prose does not relax validation. Perform the development skill's exact
-revision/dependency/artifact checks and retain results in existing CI, linked docs
-or session review records; no new evidence document is required for every change.
-Read and apply architect's [finding dispositions](../../../agents/architect.md#findings-and-scope-decisions)
-for blockers and retained follow-ups. Those dispositions never waive the project's
-discussion-resolution requirements or authorize ticket mutation.
+Concise prose does not relax validation. Do the development skill's revision,
+dependency and artifact checks and keep the results in CI, linked docs or your
+report; no separate evidence document is needed.
 
 Update the existing `Related MRs` section immediately after `What`; add it there
 only if absent:
@@ -182,18 +202,28 @@ revisions for each MR. Internal AI votes do not replace project reviews or bypas
 branch protection. Dependency edits change the reviewed state: validate, push,
 and refresh required reviews/CI before merging it.
 
+Before choosing merge, observation or recovery actions, establish each repository's
+actual CI behavior from its current pipeline definitions, captured includes,
+resolved source refs and jobs/artifacts. Identify testing, version bump commits,
+tags, package/image builds, publication and temporary-dependency cleanup, including
+their ordering and side effects. Determine what each build actually checks out;
+neither a pipeline SHA nor a branch label proves the published input. SDKs, plugins
+and core need not use identical jobs. Historical sources below explain safeguards,
+not today's pipeline. If current behavior cannot satisfy those safeguards, stop for
+a scoped decision before effects; discovery authorizes no alternative exception.
+
 1. **SDK/library providers first.** Merge only eligible requested MRs in dependency
-   order. Observe their resulting default-branch pipelines, automatic version bump
-   and expected registry publication. Verify the publication's source, version and
+   order. Observe the resulting default-branch pipelines and the established
+   versioning/publication path. Verify the publication's source, version and
    artifact contain the intended changes. A merged MR, tag, unrelated green
-   pipeline or wrong package version is insufficient. CI may publish from a
-   version-bump commit rather than the MR merge SHA.
+   pipeline or wrong package version is insufficient. Resolve any generated
+   version-bump commit separately from the MR merge SHA.
 2. **Consuming plugins next.** Replace this effort's temporary Git/path SDK overrides
    with the verified published releases, update locks in the repository's supported
    environment and test the installed resolved versions/artifacts. Preserve
-   unrelated entries. The inspected plugin jobs bump and publish but do not run
-   core's temporary-dependency cleanup: leaving an SDK override can publish that
-   temporary source in package metadata. Refresh reviews/CI, merge eligible plugins
+   unrelated entries. Check cleanup and final package metadata explicitly: do not
+   assume core's cleanup also sanitizes a plugin's SDK overrides. Leaving one can
+   publish a temporary source in package metadata. Refresh reviews/CI, merge eligible plugins
    in dependency order and verify every needed publication before proceeding.
 3. **Core last.** Update the actual normal dependency groups and lockfile to the
    verified latest intended compatible plugin releases. Remove this effort's
@@ -236,9 +266,10 @@ force pushes.
 Before a side-effectful retry, inspect whether bumps, commits, tags or publication
 already happened. Prefer the narrow failed job when safe; never blindly replay a
 successful bump/publish step. Pipeline retry can rerun failed/canceled jobs, not
-restore consistency. The inspected publish job pulls branch HEAD, so main movement
-can also change what a retried job builds. If retry is unsafe, stop for a recovery
-decision.
+restore consistency. Resolve the retried job's actual source/configuration inputs
+and checkout behavior before deciding what it would build; moving refs and generated
+release commits can differ from the original pipeline SHA. If those inputs or prior
+side effects cannot be established, or retry is unsafe, stop for a recovery decision.
 
 Job retries retain the pipeline's captured includes. When a shared CI definition
 changed in core, create a new permitted pipeline if new configuration is needed,
@@ -249,8 +280,11 @@ from retrying failed jobs in an existing pipeline.
 
 Normal order remains SDK → plugins → core. This exception applies only to an
 evidenced plugin-main failure caused by required feature changes missing from core
-main, not any failed test. Plugin-main tests clone core main at job runtime; they
-can fail before plugin versioning/publication when that core change is absent.
+main, not any failed test. Trace the failed job's actual core selection and ordering
+to establish that the missing core feature blocks the required plugin tests and
+publication. Do not assume every plugin pipeline tests core main or fails before
+publication. If the evidence does not establish this trigger and the safe sequence
+below, stop; ordinary merge authority does not permit another recovery strategy.
 
 ### Approval and preconditions
 
@@ -264,13 +298,14 @@ completed by that pipeline; inspect what already ran rather than claim nothing d
 
 Whole-pipeline cancellation is the approved operation, not a narrower job cancel.
 It halts the exceptional interim pipeline until the coherent published-dependency
-follow-up runs normally. In the inspected core CI, maintenance removes temporary
-dependencies, relocks, bumps versions and pushes commits/tags. Letting it run mid-
-sequence would discard overrides still needed by coordinated plugin consumers.
+follow-up runs normally. Establish which current jobs could remove temporary
+dependencies, relock, bump versions or push commits/tags and when they can run.
+Cleanup mid-sequence could discard overrides still needed by coordinated plugin
+consumers; other release side effects could also leave an incoherent intermediate state.
 This scoped exception does not authorize removing someone else's temporary work.
 Cancellation is neither atomic with merge nor a way to undo completed side effects.
 
-Before merging, inspect the actual current CI/DAG and cleanup job; verify merge/
+Before merging, inspect the actual current CI/DAG and cleanup/release jobs; verify merge/
 cancel rights, normal project review/merge gates, exact source/target refs,
 [dependency reachability](#retained-dependency-reachability), and the ability to
 identify and observe the resulting pipeline promptly. If safe observation/
@@ -312,8 +347,10 @@ main and the exact next action; the exception remains incomplete.
 
 ## Source basis
 
-Reinspect each effort's actual pipeline and package configuration before acting;
-these inspected sources establish the rationale, not future live state:
+These are historical inspected sources for the safeguards, not current navigation
+or a recipe to execute. In particular, their checkout/publication and cleanup
+mechanisms must not be assumed to hold at another revision. Reinspect each effort's
+actual pipeline, captured includes and package configuration before acting:
 
 - Core `5148ee47f2252acde1a1fb44aba0292a6e8d17bc`: `.gitlab-ci.yml` main rules,
   stages, maintenance and Pages; `.gitlab/config/shared-ci.yml` kernel selection

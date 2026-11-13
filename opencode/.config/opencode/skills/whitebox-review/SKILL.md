@@ -14,7 +14,7 @@ Before detailed review, build a ReviewBundle containing:
 - related plugin/library MRs;
 - work items or issue references;
 - the kernel/core branch used by plugin CI;
-- `backend/pyproject.toml` `plugins-temporary` dependency overrides;
+- `plugins-temporary` dependency overrides in the current dependency manifests;
 - each repository's original comparison base, exact reviewed revision and
   staged/unstaged/untracked state (including relevant dirty diffs/contents), plus
   resolved installed versions/commits and lock state used by validation;
@@ -36,11 +36,10 @@ Before detailed review, build a ReviewBundle containing:
      `KERNEL:` is case-sensitive and the `#` is required for branch selection.
    - SDK/library and genuinely standalone plugin MRs use their applicable
      template or the [canonical no-template fallback](../whitebox-development/references/merge-request-workflow.md#standalone-plugin-or-library-efforts).
-3. For a core MR, treat it as the likely source of truth. Inspect
-   `backend/pyproject.toml` changes in
-   `[tool.poetry.group.plugins-temporary.dependencies]`; git dependencies there
-   identify plugin repos and branch/rev refs that must be reconciled with
-   related plugin MRs.
+3. For a core MR, treat it as the likely source of truth. Locate the dependency
+   manifests and locks through current project guidance/tooling. Inspect changes
+   to `plugins-temporary`; its Git sources identify plugin repos and branch/rev
+   refs that must be reconciled with related plugin MRs and resolved lock commits.
 4. For a plugin-only MR, prefer explicit `PARENT:` and `KERNEL:`. If no core
    parent is found, use core `main` only after checking explicit links, work
    item context, branch correlation, reverse links from other MRs, and
@@ -54,67 +53,65 @@ Before detailed review, build a ReviewBundle containing:
    issue clear before doing or trusting a full review unless an early pass was
    explicitly requested.
 
-For authorized review of unpublished work, identify the planned repositories,
-bases, branches, current state, and unresolved relationships without fabricating
-MR URLs. Reconcile actual MRs through discovery when they exist. Assess the full
-combined effort against its original bases: task and repository approvals do not
-establish cumulative approval. In the architect flow, read and follow the
-[shared review lifecycle](../../agents/developer.md#review-loop); outside it,
-still identify the exact combined state reviewed and renew approval after edits.
+For review of unpublished work, identify the planned repositories, bases, branches,
+current state and unresolved relationships without fabricating MR URLs. Reconcile
+actual MRs through discovery when they exist. Assess the full combined effort
+against its original bases and state exactly which combined state you reviewed;
+approving one repository does not approve the effort.
 
 ## Whitebox architecture model for review
 
 Apply the [development skill's project-fit discovery](../whitebox-development/SKILL.md#establish-scope)
 independently at the reviewed revisions. Use the model and checks below as
-navigation, verifying the task-relevant responsibilities and supported behavior
+review questions, establishing task-relevant responsibilities and supported behavior
 against current project guidance and actual providers/consumers. Distinguish a
 supported configuration from a mechanism's possibilities; assess departures by
 the task need and evidence, not familiarity with an older architecture.
 
-- **Kernel**: the plugin system. It discovers and manages plugins, handles JSX
-  transpilation/module federation, and exposes plugin APIs.
-- **Core**: the kernel plus the default/core plugin set and platform layers that
-  Whitebox needs to run.
-- **Plugins**: first-class packages that may own backend behavior, Django app
-  behavior, frontend components, state stores, URL/API surfaces, events, models,
-  assets, and hardware integrations.
+Establish kernel, core and plugin responsibilities from those sources rather than
+assigning fixed ownership of compilation, assembly or runtime loading here. Trace
+the affected backend, frontend, data and hardware boundaries, including the build
+and installed application paths when they differ. A copied symbol inventory would
+hide moved responsibilities; the questions below remain useful when APIs move.
 
 Check cross-repository consumers and providers of changed shared contracts.
+
+Apply the canonical [developer-host and flight-runtime constraints](../whitebox-development/SKILL.md#developer-hosts-and-flight-runtime)
+to affected paths: distinguish macOS/Linux developer tooling from aircraft runtime,
+Internet independence from LAN/local-service availability, and prepared runtime from
+offline bootstrap. Assess relevant provisioning and runtime risks without imposing an
+unrelated platform/offline matrix. Use the [current-source discovery rule](../whitebox-development/SKILL.md#discover-current-commands-and-setup)
+to assess commands, prerequisites and URLs at the reviewed revisions.
 
 ## Architecture-aware checks
 
 ### Plugin discovery and dependency ordering
 
-- Whitebox plugin packages are discovered from installed distributions named
-  `whitebox-plugin-*`, mapped to modules such as
-  `whitebox_plugin_device_manager`, and must expose `plugin_class`.
-- Django app plugins are discovered via `whitebox.plugin` entry points.
-- Hybrid plugins participate in both paths.
-- Plugins are dependency-sorted by `requires_capabilities` and
-  `provides_capabilities`; check for missing providers, accidental cycles,
-  capability renames/removals, or changed load ordering.
-- For executable validation, use Whitebox core's existing
-  `PluginDependencyHelper.sort_plugins_by_dependencies`, which detects missing
-  capabilities and cycles, or its `verify_plugin_dependencies` boolean wrapper.
-  Do not propose a duplicate dependency-analysis utility.
+- Establish how the reviewed revision discovers installed packages, resolves their
+  modules/entry points and selects exported plugin classes. Follow each supported
+  backend/Django/hybrid path through loading; metadata alone does not prove a plugin
+  will be discovered or initialized.
+- Trace required/provided capabilities and actual dependency sorting. Check missing
+  providers, cycles, capability renames/removals and load-order changes through
+  consumers. Locate existing validators and their tests for executable validation
+  under the task's authority; do not build a duplicate dependency-analysis utility.
 
 ### Backend contracts
 
-- **Model registry**: changes to `[tool.whitebox-plugin.plugin-models]`,
-  `plugin_model_classes_map`, migrations, or
-  `whitebox.db.get_model(...)` / registry consumers are cross-plugin
-  data-contract changes.
-- **Global class registry**: changes to `plugin_plugin_classes_map` or
-  `get_class(...)` identifiers affect a global namespace. Renames/removals need
-  coordinated consumers. Inheritance requires `get_class(..., proxy=False)`.
-- **Plugin-local classes**: changes to `plugin_local_classes_map` affect
-  lifecycle-based discovery such as device-provider classes consumed on
-  `plugin.load` / `plugin.unload`; confirm local names remain scoped to the
-  owning plugin and consumers handle unload.
-- **Events**: changes to `plugin_event_map`, event names, payload shapes,
-  handler context return shapes, callback registration, callback timing, or
-  WebSocket message `type` values are shared contracts.
-- **URLs/APIs**: changes to `plugin_url_map`, Django/DRF routes, route names,
+- **Model registry**: locate model declarations, registration, lookup and migration
+  paths; trace cross-plugin consumers before treating a rename or schema change as
+  local. Check existing data and supported migrations, not just fresh registration.
+- **Global class registry**: trace identifiers through the shared namespace and
+  coordinate renames/removals with consumers. For inheritance, establish whether a
+  lookup returns a class or a proxy instance and use the supported class-returning
+  path; a proxy instance cannot safely stand in for a base class.
+- **Plugin-local classes**: trace scoped registration and lifecycle-based discovery
+  (for example device providers). Confirm names remain owned by the plugin and
+  consumers release references/resources when it unloads.
+- **Events**: trace registration/emission/dispatch. Treat changes to names, payloads,
+  handler context return shapes, callback registration/timing and WebSocket message
+  `type` values as shared contracts.
+- **URLs/APIs**: changes to route registration, Django/DRF routes, route names,
   plugin URL namespaces, serializers, or frontend API consumers need
   compatibility checks across core and plugins.
 - **Security/request context**: trace authentication, tenant scope, and request
@@ -127,21 +124,25 @@ Check cross-repository consumers and providers of changed shared contracts.
   coroutine is awaited exactly once, sync/async bridges are deliberate, and
   background work has explicit lifetime and error handling; do not judge only the
   line that creates a coroutine.
-- **Lifecycle**: verify `on_load` and `on_unload` register/unregister callbacks,
-  resources, and local classes safely and idempotently.
+- **Lifecycle**: find the actual load/unload hooks and their owners. Verify callback,
+  resource and local-class registration/cleanup is safe and idempotent, including
+  partial-load failure and consumers holding references during unload.
 
 ### Frontend and module federation contracts
 
-- JSX files under plugin `jsx/` directories are transpiled and exposed through
-  module federation.
-- `slot_component_map` and `exposed_component_map` define shared component
-  names. Check renames, prop-shape changes, missing slots, and capability
-  alignment.
-- `state_store_map` exposes shared state stores; check store key stability,
-  initialization order, and consumers using `withStateStore` or async imports.
-- Review uses of global `Whitebox` helpers such as `SlotLoader`,
-  `importWhiteboxComponent`, sockets, and `Whitebox.apiUrl` for contract and
-  runtime compatibility.
+- Follow packaged frontend inputs through the current build/assembly, admission,
+  serving and browser-loading paths. Establish when output is generated and how
+  stale/missing output fails; do not assume startup compiles it or registration
+  alone makes a component visible.
+- Locate slot and direct-component exports and their actual UI consumers. Check
+  name/prop changes, missing slots, capability alignment and host/plugin runtime
+  compatibility across the selected revisions.
+- Trace exported state through lookup/import helpers, initialization and consumers.
+  Check key stability, async loading and shared instance identity: two stores built
+  with the same library/version need not share state or subscriptions.
+- Follow current component, socket and API-URL helpers through their callers and
+  providers, including cached component identity and request context. An unchanged
+  helper name does not establish compatible behavior or dependency sharing.
 - Frontend changes that affect flight, map, camera, device, recording, or mobile
   flows should include realistic cross-device or integration evidence when risk
   is meaningful. Compare that evidence with the acceptance anchor's normal
@@ -177,11 +178,11 @@ owner and next action rather than assuming compatibility.
 
 ### `plugins-temporary` and CI/sandbox coherence
 
-- In core `backend/pyproject.toml`, `[tool.poetry.group.plugins-temporary]` is
-  reserved for temporary plugin replacements during core/plugin co-development.
-- Dependencies added under
-  `[tool.poetry.group.plugins-temporary.dependencies]` override normal plugin
-  versions when CI/sandbox installs with `--with plugins-temporary`.
+- Core's `plugins-temporary` group is reserved for temporary plugin replacements
+  during core/plugin co-development. Discover its manifests, lock resolution and
+  supported install selection at the reviewed revision. Verify that CI/sandbox
+  actually enables the intended overrides rather than assuming a group entry alone
+  proves which package is installed; preserve the workflow's dependency modes.
 - Map each git dependency package to its GitLab repo and branch/rev, then verify:
   - the core MR lists the matching plugin MR;
   - each plugin MR points back to the parent with `PARENT:`;
@@ -193,7 +194,7 @@ not a single blanket CI requirement. Early draft/manual testing can have labeled
 CI gaps; final merges retain current project reviews/CI and exact reviewed state.
 For consuming plugins, verify this effort's temporary Git/path SDK overrides are
 replaced by verified published releases, locks refreshed and installed artifacts
-tested before merge. Core's cleanup does not sanitize plugin package metadata.
+tested before merge. Do not rely on core cleanup to sanitize plugin package metadata.
 For core, check normal dependency groups and normal install evidence, so stale
 temporary overrides cannot mask published packages.
 
@@ -209,27 +210,16 @@ main with its next action, not final readiness.
 ## Output
 
 Start with bundle status and architecture risks, then actionable file findings.
-For each, give severity, location, evidence, consequence, requested change,
-correctness/spec versus standard versus judgment-call classification, relation
-to approved behavior and proposed `fix`, `scope`, `defer` or `reject`.
+For each, give severity, location, evidence, consequence, the requested change
+and whether it is a defect, a documented-standard violation or a judgment call.
 
-Read and apply the architect's [finding criteria](../../agents/architect.md#findings-and-scope-decisions).
 Do not approve while required bundle links, relevant temporary refs or cross-plugin
-contracts are unresolved. Severity is not relevance: an independent inherited
-issue need not block, but a worsened/newly exposed one can. Rare serious risks
-are not nits. A disposition is not approval; challenge incorrect facts or
-applicability with concrete evidence, not recurring unsupported disagreement.
-
-- In the architect flow, keep the named origin IDs and send disputes through
-  developer to architect between frozen rounds.
-- In standalone review, use report-local `W-1`, `W-2`, etc., retaining them across
-  follow-ups. Judge relevance against ticket acceptance criteria or the explicitly
-  resolved review goal; return proposed dispositions and scope decisions to the
-  user without starting extra sessions.
-
-Retain each reviewer's own open IDs and actionable follow-ups under those
-criteria; do not create an unauthorized ticket just to obtain a URL. Request
-tests or manual evidence only for an identified risk.
+contracts are unresolved. Severity is not relevance: an unrelated inherited issue
+need not block, but one this change worsens or newly exposes can. Rare serious
+risks are not nits. Number findings `W-1`, `W-2` and so on, and keep the numbers
+across follow-ups. Judge relevance against the ticket's acceptance criteria. Ask
+for tests or manual evidence only for an identified risk, and don't create a
+ticket just to obtain a URL.
 
 Assess explanation and reviewability against the
 [MR reference](../whitebox-development/references/merge-request-workflow.md) and
@@ -237,8 +227,14 @@ use `technical-documentation` for substantial documentation/contracts. Missing
 durable rationale, a material readability barrier, unusable setup instructions,
 or missing cross-repository reading guidance can be actionable defects. Name the
 location and concrete reader/maintenance impact; omit cosmetic preferences and
-speculation about prose origin. Author/developer owns fixes and investigation of
-reviewer disagreements, not the reviewer acting as a replacement writer.
+speculation about prose origin. The author fixes; the reviewer does not rewrite
+the submission. Review the proposed or published description and acceptance
+instructions too.
+Check the [canonical description rules](../whitebox-development/references/merge-request-workflow.md#core-mr-description)
+for precise What, ticket-led Why, proportionate How and usable selected testing routes
+without unused scaffolding. Missing material requirements or unsubstantiated acceptance
+claims are findings, not optional stylistic advice; preserve checklist, managed-section
+and coordinated-plugin exceptions.
 
 State the reviewed scope/state, evidence, limits, and readiness separately from
 findings. An explicitly requested early/draft review can report useful findings

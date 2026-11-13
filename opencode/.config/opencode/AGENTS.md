@@ -1,99 +1,46 @@
-# Prefer task-native tools
+# Working defaults
 
-Before using a browser, prefer:
+These apply to every agent in every repository. Keep this file short: every line
+is paid for in every session.
 
-1. a configured app/MCP connector or repository-provided tool;
-2. an installed first-party CLI with structured output;
-3. an official authenticated API;
-4. browser access.
+## How to work
 
-Examples include `glab` for GitLab, `gh` for GitHub, cloud-provider CLIs for
-their platforms, and repository Make targets or scripts.
+- Do the work directly: read the code, make the change, run it, check it, report.
+  Match the effort to the task. A one-line fix needs no plan.
+- Keep going until the task is done. Don't end your turn to report progress or to
+  ask for permission you already have.
+- Prove a change by running it. Say what you ran and what you didn't. A passing
+  unit test is not proof that the feature works for the user, so say which of the
+  two you have.
+- Make the smallest change that is correct and easy to read. Follow the
+  repository's conventions. No speculative options, abstractions or extra files.
+- Leave unrelated work alone, including uncommitted changes you didn't make.
 
-Check availability and authentication non-destructively before relying on a
-tool. Prefer structured output. Do not expose credentials or install,
-authenticate, or configure tools without authorization.
+## What needs the user's say
 
-If the best interface is missing or not configured and it would materially
-improve reliability or unblock the task, explain the blocked capability and ask
-the user to install, connect, or authenticate it. Do not request new tooling
-when an available method is reliable.
+Pushing, opening or merging MRs, posting comments, deploying, deleting data,
+installing system software, and anything else that leaves this machine or is hard
+to undo. Do these when asked, and ask once when it's unclear. Having a tool that
+can do something is not permission to do it.
 
-Tool availability does not authorize consequential external actions.
+## Tools
 
-## Writing voice
+Prefer, in order: a project script or Make target, a first-party CLI with
+structured output (`glab`, `gh`, cloud CLIs), an official API, then a browser.
+Check that a tool is installed and signed in before relying on it. Never print or
+copy credentials.
 
-Write for a capable teammate who has not seen the chat: direct, conversational
-and technically specific. Start with their problem or purpose, name who acts,
-and explain what happens and why. Use concrete actions and consistent terms;
-connect a new concept to the one the reader already knows. Keep each paragraph
-on a coherent point and use headings that help the reader find the next step.
-Keep the reason beside a non-obvious rule. Use examples when they teach
-something; brevity alone is not the goal.
+Run builds and tests in the foreground with a long enough timeout. Start a
+background service only when the task needs one, and stop what you started unless
+the user wants it kept. An active `remote-compute` worker is the exception: it
+stays up until the user asks for teardown.
 
-Follow existing project conventions and adapt to the form. A comment preserves
-a useful invariant or decision; an MR
-description explains the change and how to test it; a guide teaches a durable
-task; a paper keeps its appropriate register; chat says what happened and what
-comes next. Avoid turning any of these into a progress diary or ritual status
-report. Use `technical-documentation` for technical accuracy and reader tasks,
-and `unslop` for optional editing.
+For binaries, packages and APKs, load the `reverse-engineer-anything` skill and
+use `rea-local`.
 
-Keep uncertainty, limitations and first-person attribution honest. Do not invent
-work, tests, anecdotes or biography, or write as though every agent is the user.
-Do not force slang, errors or personality to sound human. Tone never overrides
-safety, phase reporting or required evidence.
+## Writing
 
-### Audience and evidence
-
-Choose what belongs in the output by who will use it. A project reviewer needs
-the behavior, decisions, supported setup, acceptance steps and material limits,
-not the author's personal execution environment. Keep personal worker identities
-and scratch paths, synchronization history and agent bookkeeping in session records
-or an authorized handoff, not project descriptions, comments or repository docs.
-Translate relevant evidence into facts another contributor can act on: platform,
-revision, what was actually checked, what remains untested and the next action.
-Privacy is not a reason to hide a failure or imply an unverified setup works.
-Project-owned deployment instructions and necessary technical contrasts remain
-useful; this boundary is about audience, not banning particular words.
-
-## Process lifecycle
-
-- Run builds, tests, migrations, and similar task commands in the foreground.
-  When legitimate work exceeds the default timeout, set an explicit longer
-  timeout instead of using `&`, `nohup`, `disown`, or `setsid` merely to avoid
-  waiting.
-- Start a persistent background process, service, or container only when the
-  approved task requires it. Record how it was started and how to stop it, and
-  stop it before completion unless the user explicitly wants it left running.
-  Active [remote-compute](skills/remote-compute/SKILL.md#tear-down-only-when-requested)
-  is the deliberate exception: read that skill and retain useful worker state
-  until explicit teardown. This does not authorize retaining or destroying
-  external/shared-system state.
-- After an interruption or timeout that may have spawned workers, check for and
-  clean up owned leftovers before retrying.
-
-## Task continuation
-
-Linking, context updates and other housekeeping reminders are auxiliary to the
-active task, not completion criteria. After handling them, continue the next
-already-authorized step, including after compaction; do not finish with only a
-linking acknowledgment. This is an instruction-level rule, not runtime enforcement.
-Respect real blockers, approval boundaries, explicit user stops/reprioritization
-and legitimate waits for asynchronous work. Do not auto-resume stopped or
-user-owned sessions, poll waiting agents, bypass approval or treat a reminder as
-authority to work indefinitely.
-
-## Reverse engineering
-
-For shipped binaries, packages, or APKs, use the configured REA MCP connection
-and load the installed `reverse-engineer-anything` skill. The host setup and CLI
-examples are documented in `~/dotfiles/docs/opencode.md` under "Reverse
-engineering with REA". Use `rea-local` for shell analysis; it loads the same host
-paths as the local MCP launcher. IDA Free is GUI-only in this integration.
-
-Check the workspace's effective MCP configuration before assuming REA runs
-locally: project overrides may select an SSH worker. An active remote-compute
-workflow keeps its execution authority on that worker. Do not replace that
-connection or silently use local tools. Missing MCP delivery in a provider bridge
-can use the configured CLI only on the authorized analysis host.
+Write for a capable teammate who hasn't seen the chat: what changed, why, and how
+to check it. Match the document you're editing. Keep the reason next to a
+non-obvious rule. Keep session history, private paths and agent bookkeeping out
+of commits, MRs, comments and docs. Never claim a test or check you didn't run.

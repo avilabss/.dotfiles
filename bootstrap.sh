@@ -14,7 +14,7 @@ EXTRA_ARGS=()
 # Parse arguments
 for arg in "$@"; do
     case $arg in
-        --tags)  HAS_TAGS=true; EXTRA_ARGS+=("$arg") ;;
+        --tags|--tags=*|-t|-t?*)  HAS_TAGS=true; EXTRA_ARGS+=("$arg") ;;
         --all)   INSTALL_ALL=true ;;
         --help|-h)
             echo "Usage: ./bootstrap.sh [OPTIONS] [ANSIBLE_ARGS]"
@@ -26,7 +26,6 @@ for arg in "$@"; do
             echo "Examples:"
             echo "  ./bootstrap.sh                  Core setup only"
             echo "  ./bootstrap.sh --all            Core setup plus every optional role"
-            echo "  ./bootstrap.sh --tags openwhispr  Only OpenWhispr"
             echo "  ./bootstrap.sh --tags docker    Only Docker"
             echo "  ./bootstrap.sh --check          Dry run"
             exit 0

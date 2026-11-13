@@ -1,10 +1,12 @@
-/.config/nvim/lazy-lock.json
 node_modules/
 opencode/.config/opencode/package.json
 opencode/.config/opencode/package-lock.json
 opencode/.config/opencode/bun.lock
-/task-briefs/
+opencode/.config/opencode/*.backup
 
 # Installed REA skill and host-specific engine paths
 opencode/.config/opencode/skills/reverse-engineer-anything
 opencode/.config/rea/env
+
+# OpenCode background-service password (machine-local secret)
+opencode/.config/opencode/service.json

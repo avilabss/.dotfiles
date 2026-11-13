@@ -8,14 +8,14 @@ description: Develop Whitebox.aero efforts across core, plugins and SDK/library 
 Only when the user explicitly requests SBC testing or deployment, read and follow
 [references/sbc-testing.md](references/sbc-testing.md) before taking operational
 steps. It covers allocation, one initial Docker reset, and pushed-ref deployment
-for manual testing. It does not activate remote-compute or override role authority.
+for manual testing. It does not activate remote-compute.
 
 ## Establish scope
 
 1. Resolve the ticket, acceptance criteria, and requested branch.
    Identify the normal user journey, target environment and smallest early
-   end-to-end proof under the architect's acceptance-anchor criteria. Component
-   tests or editable installs alone must not stand in for that journey.
+   end-to-end proof. Component tests or editable installs alone must not stand in
+   for that journey.
 2. Inspect the current repository, worktree, branch, status, remotes, existing
    worktrees, and relevant plugin dependencies before changing anything. Read its
    current project guidance and follow the relevant architecture/development docs
@@ -34,29 +34,62 @@ or a defensive branch happens to tolerate. Trace declared contracts and actual
 consumers, not just registration metadata. Prefer established patterns; a departure
 needs a present task need and evidence that it fits the supported behavior. Current
 guidance and execution paths inform that judgment together: neither existing code,
-an old proposal nor generic best practice settles intent alone. Resolve consequential
-conflicts through the scope-owner escalation below rather than inventing a policy.
+an old proposal nor generic best practice settles intent alone. Bring consequential
+conflicts to the user rather than inventing a policy.
 This keeps project fit grounded as the architecture evolves, without speculative
 flexibility or enforcing stale assumptions.
 
-Read and follow the [architect](../../agents/architect.md) and
-[developer](../../agents/developer.md) contracts for decisions, finding dispositions
-and review gates. Developer fixes covered issues; architect resolves disputed or
-out-of-scope decisions. Retain actionable follow-ups before discarding transient
-context; a missing external ticket is not permission to lose one or invent a URL.
-
-Outside that flow, get scope approval before changing code and evidence-backed
-decisions before broad implementation. Readiness still requires whole-effort
-review against original bases, not only per-task/repository approvals. Record
-exact revisions and dirty state, including untracked contents; edits renew approval.
-The required [final gate](../../agents/developer.md#final-review-gate) still applies:
-a coordinator with existing permission must arrange architect's final-only release
-through developer. If that route is unavailable, report pending/blocked and route
-the work through architect. This grants no new routing, tool, fix, publication or
-deployment authority.
+Agree the scope with the user before changing code, and settle consequential
+decisions on evidence before building broadly. Before calling the effort ready,
+review all of it against each repository's original base, not only the repository
+you touched last. Record exact revisions and dirty state, including untracked
+files. Keep follow-ups you can't act on now in the ticket or your report; a
+missing ticket is no reason to lose one or invent a URL.
 
 Use the same requested feature branch name in core and every plugin touched,
 unless the ticket explicitly requires a different branch.
+
+## Developer hosts and flight runtime
+
+Whitebox developer tooling must support macOS and Linux. That does not require
+aircraft hardware services to run natively on macOS; choose the supported execution
+environment for the task from the relevant repository's current guidance.
+
+Normal flight operation must not require Internet access. Setup and post-flight
+work may use it; local/private networking and local services remain available in
+flight. A prepared offline runtime is not an offline-bootstrap guarantee. For
+affected paths, identify what must be provisioned before flight (dependencies,
+images, assets or data) and what services must remain reachable at runtime. Check
+relevant offline failure risks, such as a new external fetch or an Internet-only
+fallback, proportionately to the change. Do not impose an all-platform/offline
+matrix on every edit; state relevant missing evidence without claiming support
+or flight validation from a container/component check.
+
+## Discover current commands and setup
+
+Before choosing implementation locations, APIs or setup, dependency, build, test
+and deployment commands, read the relevant repository/revision's project guidance
+and maintained architecture, development and plugin docs. Follow task-relevant
+source, manifests and configuration through actual providers and consumers. For
+publication, inspect current pipeline definitions, captured includes and resolved
+inputs; for deployment, also establish the installed service configuration. Record
+which revisions and installed state support the chosen procedure.
+
+Discover prerequisites, supported execution environments and worktree-specific
+URLs there; do not reuse historical code tours, MR recipes, global container names
+or fixed ports as current truth. Docs are entry points, not proof that they match
+implementation. Resolve discrepancies at their sources or escalate material
+uncertainty before the dependent decision or operation. Do not substitute today's
+path/API/job inventory for an older one in this workflow: it would drift again.
+Discovery grants no additional operational authority. If current mechanisms cannot
+satisfy the workflow's safeguards, stop for a scoped decision rather than invent
+new policy or improvise a different procedure.
+
+Keep this workflow about intent and ordering, not a copied command cookbook that
+drifts from the project. In the actual MR, link the current authoritative setup
+docs and include necessary commands only after verifying them against its target
+revision, with their working directory, prerequisites and effects where needed.
+Distinguish source verification from commands actually executed.
 
 ## Compatibility decisions
 
@@ -72,9 +105,10 @@ core MR. Use `technical-documentation` for substantial explanations.
   compiled plugin will load or share dependencies correctly on a newer host.
 - For frontend packaging, trace the actual host and plugin federation/build
   configuration, shared dependency versions/resolution, generated artifacts,
-  and loader behavior. Start with core `frontend/vite.config.js`,
-  `backend/whitebox/plugin/jsx_manager/`, and `frontend/src/utils/federation.js`,
-  then follow their configuration inputs and consumers at the selected revisions.
+  and loader behavior. Use the current project docs to locate the relevant build,
+  assembly and runtime contracts, then follow their implementation inputs and
+  consumers at the selected revisions. Establish what each package contains, when
+  output is built and validated, what is shared, and how mismatches fail.
   A library name, analogy, or popularity claim is not compatibility evidence.
 - Select credible risk-appropriate scenarios: older published plugins on a newer
   host, shared dependency/version resolution, upgrades or mixed-version operation,
@@ -88,8 +122,8 @@ core MR. Use `technical-documentation` for substantial explanations.
   actual paths and supported scope.
 
 Unsupported critical claims block the dependent decision and implementation.
-Escalate to the scope owner (architect when present) for a decision or a separately
-authorized experiment; do not substitute optimistic assumptions for evidence.
+Ask the user for a decision or for permission to run an experiment; do not
+substitute optimistic assumptions for evidence.
 
 ## Repository layout
 
@@ -109,8 +143,8 @@ Before creating or switching feature branches or worktrees:
 1. Fetch the latest remote state for the parent core repository.
 2. Update the parent core repository's local `main` without discarding changes
    or rewriting history.
-3. For each relevant plugin, run `make sync-main` from the parent plugin
-   repository.
+3. Synchronize each relevant parent plugin's `main` using its current supported
+   tooling, discovered as above.
 4. Create feature worktrees from the updated `main`, unless the ticket
    explicitly names another base.
 5. Verify every selected worktree is on the requested branch and has the
@@ -121,17 +155,13 @@ divergent history without explicit authorization.
 
 ## Develop with local plugin dependencies
 
-For core/plugin co-development, add each modified plugin to the core backend
-`plugins-temporary` dependency group from inside the backend development
-container as an editable local path:
-
-```bash
-poetry add -e --group plugins-temporary /plugins/whitebox-plugin-name
-```
-
-Do this for every modified plugin. Verify the path and resulting Poetry
-configuration and lockfile. Keep editable dependencies during development and
-validate cross-repository behavior.
+For core/plugin co-development, use the current supported backend development
+environment to add each modified plugin to core's `plugins-temporary` dependency
+group as an editable local path. Discover the dependency command, mounted paths
+and any frontend editable-session prerequisites from that revision's docs/tooling.
+Verify each path, resulting dependency configuration and lockfile. Keep editable
+dependencies during local development and validate cross-repository behavior;
+editable success is not published-artifact validation.
 
 ## Prepare a push
 
@@ -152,16 +182,12 @@ core `PARENT` URL before creating coordinated child MRs; publication order is no
 merge order.
 
 Replace this effort's editable plugin dependencies in core with Git dependencies
-targeting their real pushed branches:
-
-```bash
-poetry add --group plugins-temporary git+https://gitlab.com/whitebox-aero/whitebox-plugin-name.git#feature/whitebox-1337
-```
-
-Run this from core's backend directory inside its backend development container.
-Substitute the actual repository/branch, verify pushed refs and refreshed
-lock-resolved commits, and validate the resulting configuration before pushing
-core. Preserve unrelated dependency entries.
+targeting their real pushed branches in `plugins-temporary`. Use the current
+dependency tooling in core's supported backend environment, with its documented
+working directory and prerequisites. Verify pushed refs and refreshed lock-resolved
+commits, and validate the resulting configuration before pushing core. Preserve
+unrelated dependency entries. Published releases replace these temporary sources
+later under the canonical merge sequence, not prematurely during co-development.
 
 For later provider changes or resumed local development, follow that same
 canonical publication procedure; do not leave a consumer lock on an old commit.
@@ -195,21 +221,19 @@ phase distinction and for retaining the deployment the user is testing.
   Confirm worktrees and branches as well.
 - Report the selected scenarios, environment, exact revisions/artifacts, commands,
   expected outcomes, actual results, and unavailable checks. Separate source
-  inspection from execution. Required missing evidence blocks approval/readiness;
-  name its owner and next action rather than treating it as a minor residual risk.
-  These are agent validation records, not a default inventory to paste into the
+  inspection from execution. Missing required evidence blocks readiness; say what
+  is missing and what would supply it rather than calling it a minor risk.
+  These are your validation records, not a default inventory to paste into the
   MR's human manual-testing instructions; use the publication reference below.
 - Say whether the evidence covers a component or the normal target journey.
-  Load `diagnosing-bugs` for hard failures, including stagnant investigation;
-  it owns evidence reuse and escalation. Apply developer's
-  [tooling criteria](../../agents/developer.md#scope-and-freedom-to-change-code)
-  rather than adding machinery just to repeat checks.
+  Load `diagnosing-bugs` for hard failures. Don't add tooling just to repeat a
+  check.
 
 ## Merge requests and ticket
 
 Read and follow [references/merge-request-workflow.md](references/merge-request-workflow.md)
-for MR/ticket writing and publication, including its relevant example read before
-drafting substantial description or manual-testing text.
+for MR and ticket writing and publication. Draft the MR description locally along
+with the change, so it is ready when the user asks to push.
 
 For an explicitly authorized merge, follow its
 [SDK → plugins → core sequence](references/merge-request-workflow.md#merge-and-verify-publication)
@@ -217,17 +241,12 @@ and [failed-job/publication checks](references/merge-request-workflow.md#failed-
 An evidenced core-first recovery needs
 [separate informed approval](references/merge-request-workflow.md#exceptional-core-first-recovery)
 and a new published-dependency follow-up MR; ordinary merge authority is not that
-approval. Reading this skill grants no operational authority. In the architect
-flow, architect plans/delegates through a Task Brief; developer performs only
-authorized operations.
+approval. Reading this skill grants no permission to push, merge or deploy.
 
-Author/developer owns code and explanatory fixes. Investigate external reviewer
-disagreements against the evidence, record the resolution, and escalate unresolved
-material decisions rather than silently omitting feedback or asking the reviewer
-to rewrite the submission. Keep implemented/validated, AI-reviewed,
-author-reviewed/understood, and ready-for-project-review distinct. Only the human
-author can confirm understanding; internal AI approvals do not automatically
-count as the project's required code or product review votes.
+When a human reviewer disagrees, check the evidence, record the resolution and
+bring unresolved decisions to the user rather than quietly dropping the feedback
+or asking the reviewer to rewrite the submission. An AI review never counts as one
+of the project's required code or product reviews.
 
 Creating or updating branches, pushes, merge requests, and tickets changes
 external state. Do it only when the user's request authorizes that phase; never

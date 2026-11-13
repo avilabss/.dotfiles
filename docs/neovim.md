@@ -374,7 +374,7 @@ windows, `q` or `<Esc>` closes the window.
 | `:MasonToolsUpdate` | Update the configured Prettier, Ruff, goimports, and Treesitter CLI tools |
 | `:TSInstall <language>` | Install one parser manually |
 | `:TSUpdate [language]` | Update one parser, or all installed parsers when omitted |
-| `:LspInfo` / `:checkhealth vim.lsp` | Inspect configured and attached LSP servers |
+| `:checkhealth vim.lsp` | Inspect configured and attached LSP servers |
 | `:checkhealth nvim-treesitter` | Check parser prerequisites and parser/query status |
 | `:checkhealth mason` | Check Mason and external-tool prerequisites |
 | `:checkhealth` | Run all available health checks |

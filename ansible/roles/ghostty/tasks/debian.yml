@@ -25,7 +25,7 @@
 - name: Install Ghostty (Ubuntu/Debian)
   block:
     - name: Install Ghostty (Ubuntu)
-      ansible.builtin.shell: /bin/bash -c "$(curl -fsSL {{ ghostty_install_url }})"
+      ansible.builtin.shell: ghostty_installer="$(curl -fsSL {{ ghostty_install_url }})" && /bin/bash -c "$ghostty_installer"
       become: true
   rescue:
     - name: Track failed Ghostty package install

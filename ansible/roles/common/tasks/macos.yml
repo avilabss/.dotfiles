@@ -26,7 +26,7 @@
   environment:
     PATH: "/opt/homebrew/bin:{{ ansible_facts['env']['PATH'] }}"
   register: common_package_install
-  failed_when: false
+  ignore_errors: true
   loop_control:
     label: "{{ item }}"
 

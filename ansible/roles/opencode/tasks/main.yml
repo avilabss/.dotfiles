@@ -1,11 +1,11 @@
 ---
-- name: Include macOS opencode tasks
-  ansible.builtin.include_tasks: macos.yml
-  when: "'macos' in group_names"
-
-- name: Include Linux opencode tasks
-  ansible.builtin.include_tasks: linux.yml
-  when: "'macos' not in group_names"
+# OpenChamber runs OpenCode. This role only links the agent configuration.
+- name: Keep ~/.local/bin a real directory so stow links files into it
+  become: false
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/bin"
+    state: directory
+    mode: "0755"
 
 - name: Create private opencode handoff directory
   become: false

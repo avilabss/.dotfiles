@@ -54,14 +54,14 @@
 
 - name: Ensure Sunshine config directory exists
   ansible.builtin.file:
-    path: "{{ ansible_env.HOME }}/.config/sunshine"
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/sunshine"
     state: directory
     mode: "0755"
   when: sunshine_command_check.rc == 0
 
 - name: Configure Sunshine CSRF allowed origins
   ansible.builtin.lineinfile:
-    path: "{{ ansible_env.HOME }}/.config/sunshine/sunshine.conf"
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/sunshine/sunshine.conf"
     regexp: "^csrf_allowed_origins\\s*="
     line: "csrf_allowed_origins = {{ sunshine_csrf_allowed_origins | join(',') }}"
     create: true
@@ -87,6 +87,7 @@
     state: started
   become: true
 
+# 48010 is the RTSP port; streams fail to start without it.
 - name: Allow Sunshine TCP ports through firewalld
   ansible.posix.firewalld:
     port: "{{ item }}/tcp"
@@ -96,6 +97,7 @@
   become: true
   loop:
     - "47984-47990"
+    - "48010"
 
 - name: Allow Sunshine UDP ports through firewalld
   ansible.posix.firewalld:

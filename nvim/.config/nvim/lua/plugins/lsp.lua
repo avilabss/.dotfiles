@@ -53,32 +53,38 @@ return {
             -- LSP capabilities (advertise completion support)
             local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
-            -- on_attach: Called when LSP attaches to a buffer
-            local on_attach = function(_, bufnr)
-                local opts = { buffer = bufnr, noremap = true, silent = true }
+            -- Buffer-local keymaps for every attached server. This is an LspAttach
+            -- autocmd rather than a shared on_attach: nvim-lspconfig defines its own
+            -- on_attach for rust_analyzer, pyright, ts_ls, svelte and eslint, and that
+            -- would replace a shared one.
+            vim.api.nvim_create_autocmd("LspAttach", {
+                group = vim.api.nvim_create_augroup("UserLspKeymaps", { clear = true }),
+                callback = function(event)
+                    local opts = { buffer = event.buf, noremap = true, silent = true }
 
-                -- LSP actions with <leader>l prefix
-                vim.keymap.set('n', '<leader>ld', vim.lsp.buf.definition, vim.tbl_extend('force', opts, { desc = 'Go to definition' }))
-                vim.keymap.set('n', '<leader>lD', vim.lsp.buf.declaration, vim.tbl_extend('force', opts, { desc = 'Go to declaration' }))
-                vim.keymap.set('n', '<leader>lr', vim.lsp.buf.references, vim.tbl_extend('force', opts, { desc = 'Show references' }))
-                vim.keymap.set('n', '<leader>li', vim.lsp.buf.implementation, vim.tbl_extend('force', opts, { desc = 'Go to implementation' }))
-                vim.keymap.set('n', '<leader>lt', vim.lsp.buf.type_definition, vim.tbl_extend('force', opts, { desc = 'Go to type definition' }))
-                vim.keymap.set('n', '<leader>la', vim.lsp.buf.code_action, vim.tbl_extend('force', opts, { desc = 'Code action' }))
-                vim.keymap.set('n', '<leader>lf', '<cmd>Format<CR>', vim.tbl_extend('force', opts, { desc = 'Format buffer' }))
-                vim.keymap.set('n', '<leader>lR', vim.lsp.buf.rename, vim.tbl_extend('force', opts, { desc = 'Rename symbol' }))
-                vim.keymap.set('n', '<leader>lh', vim.lsp.buf.hover, vim.tbl_extend('force', opts, { desc = 'Hover documentation' }))
-                vim.keymap.set('n', '<leader>ls', vim.lsp.buf.signature_help, vim.tbl_extend('force', opts, { desc = 'Signature help' }))
-                vim.keymap.set('n', '<leader>le', vim.diagnostic.open_float, vim.tbl_extend('force', opts, { desc = 'Show line diagnostics' }))
-                vim.keymap.set('n', '<leader>ln', function() vim.diagnostic.jump({ count = 1 }) end, vim.tbl_extend('force', opts, { desc = 'Next diagnostic' }))
-                vim.keymap.set('n', '<leader>lp', function() vim.diagnostic.jump({ count = -1 }) end, vim.tbl_extend('force', opts, { desc = 'Previous diagnostic' }))
-                vim.keymap.set('n', '<leader>lq', vim.diagnostic.setloclist, vim.tbl_extend('force', opts, { desc = 'Set diagnostics to location list' }))
+                    -- LSP actions with <leader>l prefix
+                    vim.keymap.set('n', '<leader>ld', vim.lsp.buf.definition, vim.tbl_extend('force', opts, { desc = 'Go to definition' }))
+                    vim.keymap.set('n', '<leader>lD', vim.lsp.buf.declaration, vim.tbl_extend('force', opts, { desc = 'Go to declaration' }))
+                    vim.keymap.set('n', '<leader>lr', vim.lsp.buf.references, vim.tbl_extend('force', opts, { desc = 'Show references' }))
+                    vim.keymap.set('n', '<leader>li', vim.lsp.buf.implementation, vim.tbl_extend('force', opts, { desc = 'Go to implementation' }))
+                    vim.keymap.set('n', '<leader>lt', vim.lsp.buf.type_definition, vim.tbl_extend('force', opts, { desc = 'Go to type definition' }))
+                    vim.keymap.set('n', '<leader>la', vim.lsp.buf.code_action, vim.tbl_extend('force', opts, { desc = 'Code action' }))
+                    vim.keymap.set('n', '<leader>lf', '<cmd>Format<CR>', vim.tbl_extend('force', opts, { desc = 'Format buffer' }))
+                    vim.keymap.set('n', '<leader>lR', vim.lsp.buf.rename, vim.tbl_extend('force', opts, { desc = 'Rename symbol' }))
+                    vim.keymap.set('n', '<leader>lh', vim.lsp.buf.hover, vim.tbl_extend('force', opts, { desc = 'Hover documentation' }))
+                    vim.keymap.set('n', '<leader>ls', vim.lsp.buf.signature_help, vim.tbl_extend('force', opts, { desc = 'Signature help' }))
+                    vim.keymap.set('n', '<leader>le', vim.diagnostic.open_float, vim.tbl_extend('force', opts, { desc = 'Show line diagnostics' }))
+                    vim.keymap.set('n', '<leader>ln', function() vim.diagnostic.jump({ count = 1 }) end, vim.tbl_extend('force', opts, { desc = 'Next diagnostic' }))
+                    vim.keymap.set('n', '<leader>lp', function() vim.diagnostic.jump({ count = -1 }) end, vim.tbl_extend('force', opts, { desc = 'Previous diagnostic' }))
+                    vim.keymap.set('n', '<leader>lq', vim.diagnostic.setloclist, vim.tbl_extend('force', opts, { desc = 'Set diagnostics to location list' }))
 
-                -- Classic vim keybindings (muscle memory)
-                vim.keymap.set('n', 'gd', vim.lsp.buf.definition, vim.tbl_extend('force', opts, { desc = 'Go to definition' }))
-                vim.keymap.set('n', 'K', vim.lsp.buf.hover, vim.tbl_extend('force', opts, { desc = 'Hover documentation' }))
-                vim.keymap.set('n', '[d', function() vim.diagnostic.jump({ count = -1 }) end, vim.tbl_extend('force', opts, { desc = 'Previous diagnostic' }))
-                vim.keymap.set('n', ']d', function() vim.diagnostic.jump({ count = 1 }) end, vim.tbl_extend('force', opts, { desc = 'Next diagnostic' }))
-            end
+                    -- Classic vim keybindings (muscle memory)
+                    vim.keymap.set('n', 'gd', vim.lsp.buf.definition, vim.tbl_extend('force', opts, { desc = 'Go to definition' }))
+                    vim.keymap.set('n', 'K', vim.lsp.buf.hover, vim.tbl_extend('force', opts, { desc = 'Hover documentation' }))
+                    vim.keymap.set('n', '[d', function() vim.diagnostic.jump({ count = -1 }) end, vim.tbl_extend('force', opts, { desc = 'Previous diagnostic' }))
+                    vim.keymap.set('n', ']d', function() vim.diagnostic.jump({ count = 1 }) end, vim.tbl_extend('force', opts, { desc = 'Next diagnostic' }))
+                end,
+            })
 
             -- Diagnostic display configuration
             vim.diagnostic.config({
@@ -103,7 +109,6 @@ return {
                 "zls",            -- Zig
                 "html",           -- HTML
                 "cssls",          -- CSS
-                "ansiblels",      -- Ansible
                 "svelte",         -- Svelte
                 "eslint",         -- JavaScript/TypeScript linting
                 "jsonls",         -- JSON/JSONC
@@ -111,7 +116,6 @@ return {
 
             -- Shared settings are merged with the server definitions from nvim-lspconfig.
             vim.lsp.config("*", {
-                on_attach = on_attach,
                 capabilities = capabilities,
             })
 
@@ -152,11 +156,10 @@ return {
             })
 
             -- Pyright remains the Python hover/type provider while Ruff supplies
-            -- diagnostics and code actions. Compose with the shared attachment setup.
+            -- diagnostics and code actions.
             vim.lsp.config("ruff", {
-                on_attach = function(client, bufnr)
+                on_attach = function(client)
                     client.server_capabilities.hoverProvider = false
-                    on_attach(client, bufnr)
                 end,
             })
 
@@ -180,7 +183,6 @@ return {
                     if eslint_on_attach then
                         eslint_on_attach(client, bufnr)
                     end
-                    on_attach(client, bufnr)
                 end,
             })
 

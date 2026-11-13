@@ -75,11 +75,13 @@ return {
                             local integration = vim.bo[ctx.buf].filetype == "svelte" and local_svelte_prettier(ctx)
                             return integration and integration.cwd or prettier.cwd(self, ctx)
                         end,
-                        prepend_args = function(_, ctx)
-                            local args = {
-                                "--single-quote",
-                                "--trailing-comma", "es5",
-                            }
+                        prepend_args = function(self, ctx)
+                            -- Personal defaults apply only where the project has no Prettier
+                            -- configuration: command-line flags would otherwise override it.
+                            local args = {}
+                            if not prettier.cwd(self, ctx) then
+                                vim.list_extend(args, { "--single-quote", "--trailing-comma", "es5" })
+                            end
                             if vim.bo[ctx.buf].filetype == "svelte" then
                                 vim.list_extend(args, { "--plugin", "prettier-plugin-svelte", "--parser", "svelte" })
                             end

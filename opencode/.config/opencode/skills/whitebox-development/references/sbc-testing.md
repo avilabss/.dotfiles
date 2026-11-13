@@ -2,9 +2,8 @@
 
 Read this reference only for an explicit request to test or deploy Whitebox work
 on an SBC. It is a pushed-Git-ref workflow in the device's `/whitebox` checkout,
-not a remote-compute snapshot workflow. The architect plans and delegates; only
-an executing role with the relevant authority performs operations. Reading this
-reference or preparing a plan grants no operational authority.
+not a remote-compute snapshot workflow. Reading this reference or preparing a
+plan grants no permission to touch a device.
 
 ## Allocate and establish authority
 
@@ -65,9 +64,10 @@ destinations and refs; never interpolate untrusted input into remote shell code.
   login alone is insufficient; a newly observed identifier does not prove this is
   the intended device. Stop if identity or allocation is uncertain or mismatched.
 - Inspect `/whitebox` repository/remote identity, owner/group, tracked and untracked
-  changes, and the existing deployment user. The installer can clone as root but
-  run Compose as `WHITEBOX_USER`; inspect the installed stack unit, not just a
-  template. Use appropriate existing accounts/privileges for Git and deployment.
+  changes, and the existing Git/deployment accounts. Inspect the actual installed
+  manager/unit and its working directory, account, start/stop actions and recreators,
+  not just a source template. Git and deployment may use different accounts;
+  use the appropriate existing accounts/privileges for each operation.
   Missing privileges require escalation, not chown, blanket `safe.directory`,
   user/group changes, automatic stashing, or weakened Git/SSH protections.
 - In **each effective account/context** used for cleanup or deployment, inspect
@@ -83,9 +83,20 @@ destinations and refs; never interpolate untrusted input into remote shell code.
   provisioning, existing host services and device configuration. Do not install
   dependencies or rerun the full installer to force this workflow through.
 - Read deployment instructions and configuration at the intended pushed branch
-  before resetting; confirm it can use this device's prerequisites. Check required
+  before resetting; resolve its supported production dependency selection, build,
+  start, stop, provisioning and health procedures against the installed setup.
+  Record verified commands, working directories, accounts/contexts, prerequisites
+  and effects for this task, not a copied recipe from another revision. Confirm
+  the branch can use this device's prerequisites. Check required
   `.env` keys without dumping their values, credentials, or rendered Compose
   secrets. Preserve the file; missing prerequisites are a stop before deletion.
+
+Current-source discovery grants no additional host authority. If deployment would
+need an installer run, new packages/accounts, tracked-file edits, service-manager
+configuration or network changes, or a materially different procedure, stop for
+explicit scope before deletion/deployment. Do not improvise an equivalent command
+merely because the old recipe no longer applies. Normal scoped service stop/start
+uses the existing installed configuration; it does not authorize changing it.
 
 Inventory commands must succeed, not merely print nothing. Examples are
 `docker container ls -a`, `docker image ls`, `docker volume ls`,
@@ -101,9 +112,10 @@ before deleting anything. These are ordered operations on the verified SBC daemo
 using the inspected accounts/privileges, not a blind copy/paste cleanup script:
 
 1. Stop relevant managers/recreators before removing containers. If the installed
-   `whitebox-stack.service` is active, stop it before switching branches: its
-   `ExecStop` runs Compose down from `/whitebox`. Record which service state was
-   suspended. Do not disable unrelated units or stop Docker itself.
+   manager's stop action depends on the current checkout, stop it using that
+   checkout before switching branches; otherwise the new branch could change the
+   teardown action. Record which service state was suspended. Do not disable
+   unrelated units or stop Docker itself.
 2. Successfully list all containers, then force-remove the returned IDs with
    `docker container rm -f`. This includes stopped containers. An empty successful
    list needs no removal command; do not confuse a failed list with an empty one.
@@ -146,20 +158,21 @@ In SBC `/whitebox`, using the inspected Git account/privileges:
    recorded intended pushed core commit, not merely a branch label. If the remote
    moved, reconcile the intended revision before deploying.
 3. Reinspect this branch's supported deployment procedure and dependencies.
-   For feature plugin overrides, check/set `TEMPORARY_DEPENDENCIES=1` by key in
-   the device `.env` before building; report this persistent device-config change
-   without exposing other values. Confirm core's Git overrides/lock commits match
+   For feature plugin overrides, discover and verify how the branch enables this
+   effort's temporary dependency sources for the production build. The scoped
+   device-config change is only for that same build purpose, by key in the existing
+   ignored device deployment configuration. Preserve unrelated keys and expose no
+   values; report the persistent change. This is not authority to edit tracked
+   files or change the installer, packages, users, service-manager configuration or
+   networking. Missing support/prerequisites require escalation, not a substitute
+   host change. Confirm core's Git overrides/lock commits match
    the pushed dependencies and are accessible to the build. Do not insert secrets
    into Git URLs, tracked files, images, or build logs to make access work.
 
-Run the branch's supported production build/start procedure as the inspected
-deployment user, in `/whitebox` and the verified local Docker context. The inspected
-source uses these commands, not a hypothetical `make deploy` or a full reinstall:
-
-```bash
-docker compose build &&
-  docker compose up -d --no-build
-```
+Run the branch's verified supported production build/start procedure as the inspected
+deployment user, in `/whitebox` and the verified local Docker context. Establish the
+actual commands from current source and installed configuration during preflight;
+do not invent a deployment target or rerun the full installer.
 
 Run the start command **only if the build succeeds**. Execute builds/checks in the
 foreground with a sufficient timeout. Restore only service state needed for this
@@ -170,11 +183,12 @@ Verify built images and running container image IDs, and check installed depende
 metadata/resolved Git commits against the core lockfile and pushed inventory.
 Branch names or a successful Docker start do not prove the feature code was used.
 Run relevant service/application health checks and report expected versus actual
-results. After a wipe, base images and map/airport data need fetching/provisioning;
-backend waits for successful map initialization. Distinguish normal provisioning,
-failed provisioning, healthy services, deployed revision, and manual feature
-acceptance. Do not invent an endpoint or declare feature acceptance for the user.
-Report coverage against the brief's normal journey and target environment;
+results. Establish which images, data and assets must be fetched/provisioned after
+the reset, their access requirements and the dependencies that gate application
+startup. Distinguish normal provisioning, failed provisioning, healthy services,
+deployed revision, and manual feature acceptance. Do not invent an endpoint or
+declare feature acceptance for the user.
+Report coverage against the ticket's normal journey and target environment;
 healthy services or a fixture alone do not establish it. Load `diagnosing-bugs`
 for hard failures, reusing retained device artifacts before requesting another
 capture rather than repeating deploys without distinguishing evidence.
@@ -190,16 +204,16 @@ Keep the same allocation and verified-complete reset state. For each iteration:
 2. Reverify host/allocation/effective daemon after reconnect. Pull the intended
    core revision fast-forward-only in `/whitebox`; verify exact core and dependency
    commits, then rebuild, redeploy, and check actual installed/running revisions
-   and health as above. If switching branches with an active stack unit, stop it
-   using its current branch before checkout; do not use volume-deleting teardown.
+   and health as above. If switching branches with an active checkout-dependent
+   manager, stop it using its current branch before checkout; do not use
+   volume-deleting teardown.
 3. Report sanitized deployment/test evidence and known CI failures. **Do not wait
    for CI** or chase unrelated CI failures during this loop. Do not repeat the
    initial wipe, prune the new test data, or tear down the user's testing deployment.
 
-Read and apply architect's [finding criteria](../../../agents/architect.md#findings-and-scope-decisions)
-when separating unrelated follow-ups from blockers. The fast manual-test loop
-does not waive regressions, newly exposed acceptance-path defects or serious
-security/data-loss/deployment risks merely because they predate this iteration.
+The fast manual-test loop does not waive regressions, defects newly exposed on the
+acceptance path or serious security, data-loss or deployment risks merely because
+they predate this iteration. Unrelated findings become follow-ups.
 
 ## Interruption and failure
 
@@ -221,26 +235,28 @@ The user's manual green flag ends the fast loop and starts CI cleanup plus the
 normal [validation](../SKILL.md#validate) and
 [project review/merge gates](merge-request-workflow.md#merge-and-verify-publication).
 Resolve CI failures and required missing evidence; manual success is not merge
-approval, CI-bypass authority, or a substitute for code/product review. Keep
-implemented/validated, AI-reviewed, author-reviewed/understood, and ready for
-project review separate. Final merge actions still need their own authority.
+approval, CI-bypass authority, or a substitute for code/product review. Merging
+still needs its own go-ahead.
 
 Retain the deployment for the user's testing; identify the device/worktree,
 deployed core/dependency commits, reset state, device-config/service changes,
 health/manual/CI evidence and open blockers. Provide exact account/context-aware
-inspection and stop guidance for the actual retained stack. For the inspected
-Compose deployment, inspection is `docker compose ps -a` from `/whitebox`;
-stopping an active stack unit uses `systemctl stop whitebox-stack.service` with
-existing privileges, otherwise `docker compose stop` as the deployment user.
+inspection and stop guidance for the actual retained stack. Derive and verify
+those commands from its current installed manager
+and supported application tooling; include the working directory, existing
+account/privileges and local daemon context. State the manager/service state and
+how stopping interacts with recreators, rather than suggesting a container stop
+that the active manager would undo.
 These stop operations are not automatic completion cleanup and do not authorize
 volume deletion. Do not reuse remote-compute whole-worker teardown authority.
 
 ## Source basis
 
 Inspected Whitebox core revision: `5148ee47f2252acde1a1fb44aba0292a6e8d17bc`.
-These paths are in **Whitebox core**, not this dotfiles checkout. They establish
-the procedure's basis, not any future SBC's state; reinspect the deployment's
-actual branch and installed device services before acting.
+These paths are in **Whitebox core**, not this dotfiles checkout. They are historical
+evidence for why account, provisioning, dependency and service-ordering checks matter,
+not current identifiers or commands to copy. Reinspect the deployment's actual
+branch and installed device services before acting.
 
 | Contract | Source |
 |---|---|

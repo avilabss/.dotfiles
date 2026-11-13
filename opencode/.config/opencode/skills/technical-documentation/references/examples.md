@@ -1,11 +1,11 @@
 # Focused explanation examples
 
-These are small contrasts, not formatting rules. Except for the source-based
-OpenCode setup explanation, the scenarios and Python snippets are invented,
-unexecuted illustrations, not verified Whitebox code or production recipes.
+These are small contrasts, not formatting rules. The proposal, MR and Python snippets
+are invented, unexecuted illustrations, not verified Whitebox code or production recipes.
 Their stated constraints are hypothetical; verify equivalent claims against
 real source before using them in project documentation. Read the section that
 matches your reader's task rather than copying every example's shape.
+The OpenCode setup explanation is source-based.
 
 ## Explain a proposal with an open decision
 
@@ -129,8 +129,7 @@ may need different boundaries; whitespace cannot repair a confused design.
 
 ## Make an instruction usable
 
-This is an invented contrast applying the maintained workflow's distinction
-between evidence retention and cleanup, not a report of an experiment.
+This is an invented contrast, not a report of an experiment.
 
 Before:
 
@@ -138,8 +137,8 @@ Before:
 
 After:
 
-> Developer retains the failed trace and its command/environment before deleting
-> the temporary probe. Otherwise the next investigator cannot compare the failure
+> Whoever ran the probe keeps the failed trace and its command/environment before
+> deleting it. Otherwise the next investigator cannot compare the failure
 > with a passing run under the same conditions. Keep credentials out of the trace
 > retained for handoff.
 
@@ -149,7 +148,7 @@ invent a retention service or imply that every raw log should be committed.
 ## Turn an inventory into a reader explanation
 
 This contrast uses the supported local skill pattern in the
-[OpenCode V2 skills guide](https://opencode.ai/v2/docs/skills). It is a source-based
+[OpenCode V2 skills guide](https://opencode.ai/docs/skills). It is a source-based
 illustration, not a report of a runtime discovery test.
 
 Before:

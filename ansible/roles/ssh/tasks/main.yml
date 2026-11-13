@@ -28,6 +28,14 @@
   when: "'debian' in group_names"
 
 # firewalld for Fedora
+- name: Enable and start firewalld (Fedora)
+  ansible.builtin.systemd:
+    name: firewalld
+    enabled: true
+    state: started
+  become: true
+  when: "'fedora' in group_names"
+
 - name: Allow SSH through firewalld (Fedora)
   ansible.posix.firewalld:
     service: ssh

@@ -6,7 +6,9 @@
   failed_when: false
 
 - name: Install starship via install script (Linux)
-  ansible.builtin.shell: curl -sS {{ starship_install_url }} | sh -s -- -y
+  ansible.builtin.shell: set -o pipefail && curl -fsS {{ starship_install_url }} | sh -s -- -y
+  args:
+    executable: /bin/bash
   become: true
   when:
     - starship_check.rc != 0

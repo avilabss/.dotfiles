@@ -3,4 +3,6 @@
   ansible.builtin.dnf:
     name: "{{ dev_tool_packages }}"
     state: present
+    # Lets the Node 24 -bin packages replace an older Node's /usr/bin/node link.
+    allowerasing: true
   become: true

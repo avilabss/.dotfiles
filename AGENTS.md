@@ -33,9 +33,10 @@ Roles fall into two groups:
 | Type | Roles | Behavior |
 |---|---|---|
 | Core | `common`, `fonts`, `zsh`, `tmux`, `starship`, `dev_tools`, `nvim` | Run during the default bootstrap |
-| Optional | `opencode`, `openchamber`, `ghostty`, `google_chrome`, `zen_browser`, `flameshot`, `openwhispr`, `docker`, `ssh`, `xrdp`, `qemu`, `sunshine` | Carry the `optional` tag and run only with `--all` or a selected role tag |
+| Optional | `opencode`, `openchamber`, `ghostty`, `google_chrome`, `zen_browser`, `flameshot`, `docker`, `ssh`, `xrdp`, `qemu`, `sunshine` | Carry the `optional` tag and run only with `--all` or a selected role tag |
 
-`openwhispr`, `ssh`, `xrdp`, and `qemu` are Linux-only. The remaining optional
+`flameshot`, `ssh`, `xrdp`, and `qemu` are Linux-only, and `qemu` runs only on
+virtual machine guests. The remaining optional
 roles are registered for every supported platform. `zen_browser` uses the
 `zen` and `zen-browser` tags; the role names and complete tag list are
 authoritative in `ansible/site.yml`.
@@ -54,23 +55,23 @@ See [REA usage](docs/opencode.md#reverse-engineering-with-rea).
 The `common` role backs up paths listed in `stow_conflict_files` and stows each
 default package in `stow_packages`. Both variables live in
 `ansible/group_vars/all.yml`. Optional configuration roles outside that list,
-including OpenCode, OpenChamber, and Ghostty, stow their own packages. Other
+including OpenCode and Ghostty, stow their own packages. OpenChamber is only
+installed; its own CLI manages the server, so there is nothing to stow. Other
 roles handle only tool-specific setup, such as installing Oh My Zsh or TPM.
 
-OpenCode's shared writing voice, tool-selection, process-lifecycle and
-task-continuation guidance lives in
+OpenCode's shared defaults live in
 [`opencode/.config/opencode/AGENTS.md`](opencode/.config/opencode/AGENTS.md),
-stowed as `~/.config/opencode/AGENTS.md`. Native OpenCode V2 loads this global file
-automatically; this is not proof that every provider bridge supplies its contents.
-Keep shared defaults there rather than duplicating them across agent prompts or
-config. See the
-[OpenCode guide](docs/opencode.md#instruction-delivery) for verified reviewer
-delivery and previously observed Claude bridge limits. Keep dotfiles-specific
-guidance in this repository-root guide instead. The guide's
-[contract map](docs/opencode.md#why-these-boundaries) identifies rule owners;
-keep behavior in those contracts rather than duplicating it here. Each agent
-file is parsed as one format: new roles use native V2; leave existing V1 entries
-whole unless migration is scoped.
+stowed as `~/.config/opencode/AGENTS.md` and loaded for every agent. Keep it
+short, and keep dotfiles-specific guidance in this file instead.
+
+The agent setup is deliberately small: one working agent (`dev`), one `reviewer`,
+one `final-review` before a draft MR and one expert (`big-brain`), with domain
+knowledge in skills. Before adding an
+agent, a review step or a rule, check that the [OpenCode guide](docs/opencode.md)
+doesn't already cover it and that something would actually break without it.
+Agent files use native V2 fields throughout, because the parser selects one
+format for a whole entry. The `opencode` role only links this configuration;
+OpenChamber runs OpenCode, and OpenCode itself is installed by hand.
 
 ### Tags
 
@@ -113,7 +114,7 @@ because it carries the `always` tag.
 - Put common variables in `ansible/group_vars/all.yml`.
 - Use `become: true` for tasks requiring root on Linux. macOS Homebrew tasks do
   not use `become`.
-- Set `environment: { PATH: "/opt/homebrew/bin:{{ ansible_env.PATH }}" }` for
+- Set `environment: { PATH: "/opt/homebrew/bin:{{ ansible_facts['env']['PATH'] }}" }` for
   Homebrew commands in macOS tasks.
 - Check whether a tool is already installed before installing it.
 
@@ -124,7 +125,7 @@ because it carries the `always` tag.
 3. Add any required variables to the appropriate `group_vars/` files
 4. Register the role in `ansible/site.yml` with appropriate tags
 5. If it's optional, add the `optional` tag alongside its name tag
-6. If it's Linux-only, add `when: ansible_os_family != 'Darwin'`
+6. If it's Linux-only, add `when: ansible_facts['os_family'] != 'Darwin'`
 
 ### Add a stow package
 

@@ -9,9 +9,9 @@ common_packages:
   - curl
   - unzip
   - fontconfig
-  - software-properties-common
   - btop
   - ripgrep
+  - wl-clipboard
   # Core UX package. Some Raspberry Pi OS / Debian variants may not ship it;
   # keep it wanted and warn/summarize instead of removing it from dotfiles.
   - fastfetch
@@ -20,6 +20,7 @@ dev_tool_packages:
   - build-essential
   - golang
   - nodejs
+  - npm
   - python3
   - python3-venv
   - pipx
@@ -41,10 +42,6 @@ chrome_url: "https://dl.google.com/linux/direct/google-chrome-stable_current_amd
 flameshot_package: flameshot
 zen_browser_flatpak_package: flatpak
 
-openwhispr_packages:
-  - wl-clipboard
-openwhispr_asset_pattern: "linux-amd64\\.deb$"
-
 ssh_packages:
   - openssh-server
   - ufw
@@ -54,15 +51,14 @@ sunshine_firewall_packages:
 
 xrdp_packages:
   - xrdp
+  - ufw
 
 qemu_packages:
   - qemu-guest-agent
 
+sunshine_release_api_url: "https://api.github.com/repos/LizardByte/Sunshine/releases/latest"
 sunshine_deb_arch: "{{ 'arm64' if ansible_facts['architecture'] in ['aarch64', 'arm64'] else 'amd64' }}"
-sunshine_deb_release_map:
-  Ubuntu:
-    "22.04": "ubuntu-22.04"
-    "24.04": "ubuntu-24.04"
-    "26.04": "ubuntu-26.04"
-sunshine_deb_release: "{{ sunshine_deb_release_map.get(ansible_facts['distribution'], {}).get(ansible_facts['distribution_version']) }}"
-sunshine_deb_url: "https://github.com/LizardByte/Sunshine/releases/latest/download/sunshine-{{ sunshine_deb_release }}-{{ sunshine_deb_arch }}.deb"
+# Release packages are named sunshine_<version>-1+<distro><release>_<arch>.deb,
+# with the version number for Ubuntu and the codename for Debian.
+sunshine_deb_release: "{{ ansible_facts['distribution_version'] if ansible_facts['distribution'] == 'Ubuntu' else ansible_facts['distribution_release'] }}"
+sunshine_deb_asset_pattern: "\\+{{ ansible_facts['distribution'] | lower }}{{ sunshine_deb_release }}_{{ sunshine_deb_arch }}\\.deb$"

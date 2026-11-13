@@ -16,7 +16,7 @@ return {
                     filtered_items = {
                         visible = true,
                         hide_dotfiles = false,
-                        hide_gitignore = false,
+                        hide_gitignored = false,
                     },
                 },
             })

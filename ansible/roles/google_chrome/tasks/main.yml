@@ -3,10 +3,30 @@
   ansible.builtin.include_tasks: macos.yml
   when: "'macos' in group_names"
 
-- name: Include Debian Google Chrome tasks
-  ansible.builtin.include_tasks: debian.yml
-  when: "'debian' in group_names"
+- name: Install Google Chrome on Linux
+  when: "'macos' not in group_names"
+  block:
+    - name: Require an architecture Google builds Chrome for
+      ansible.builtin.assert:
+        that: ansible_facts['architecture'] == 'x86_64'
+        fail_msg: Google publishes Chrome for Linux only on x86_64.
 
-- name: Include Fedora Google Chrome tasks
-  ansible.builtin.include_tasks: fedora.yml
-  when: "'fedora' in group_names"
+    - name: Include Debian Google Chrome tasks
+      ansible.builtin.include_tasks: debian.yml
+      when: "'debian' in group_names"
+
+    - name: Include Fedora Google Chrome tasks
+      ansible.builtin.include_tasks: fedora.yml
+      when: "'fedora' in group_names"
+
+  rescue:
+    - name: Track failed Google Chrome install
+      ansible.builtin.set_fact:
+        dotfiles_failed_packages: "{{ (dotfiles_failed_packages | default([])) + ['google-chrome'] }}"
+
+    - name: Warn about failed Google Chrome install
+      ansible.builtin.debug:
+        msg: >-
+          Google Chrome could not be installed on
+          {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }} /
+          {{ ansible_facts.architecture }}; continuing without it.

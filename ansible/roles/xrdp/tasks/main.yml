@@ -20,6 +20,14 @@
   become: true
   when: "'debian' in group_names"
 
+- name: Enable and start firewalld (Fedora)
+  ansible.builtin.systemd:
+    name: firewalld
+    enabled: true
+    state: started
+  become: true
+  when: "'fedora' in group_names"
+
 - name: Allow RDP through firewalld (Fedora)
   ansible.posix.firewalld:
     port: 3389/tcp

@@ -32,10 +32,6 @@ performing system-wide cleanup, and rebooting. This authority applies only to
 host-local state on the verified active worker, not to external or shared
 systems.
 
-Under the architect workflow, carry the active worker and remote-execution
-constraint into the Task Brief. The architect runs no implementation commands;
-the executing agent follows this contract.
-
 ## Synchronize from local authority
 
 Use this exact child beneath the fixed remote base:
@@ -59,7 +55,7 @@ check for leftovers and clean up only the current run's copies.
 If a separate command must consume an exported snapshot, that consumer owns
 cleanup after use; the producer must clean up failed creation. Include large
 design files, media, and archives only when the remote task needs them. These
-transfer copies are independent of OpenCode's `snapshot` configuration option.
+transfer copies are independent of OpenCode's `snapshots` configuration option.
 
 Synchronize the snapshot to the verified exact remote child with ordinary
 rsync. Normal synchronization may delete only within that child so local
@@ -129,9 +125,9 @@ deallocate the machine.
 
 ## Report
 
-These are private session/handoff reports. Before preparing project-facing output,
-read the [shared audience boundary](../../AGENTS.md#audience-and-evidence);
-the worker report is not the project's setup or manual-acceptance procedure.
+These reports are for this session and its handoff notes. Keep worker details out
+of MRs, commits and project docs: the worker report is not the project's setup or
+manual-acceptance procedure.
 
 Report access, identity, allocation, synchronization, recovery, administration,
 and execution failures with enough context to act. At task completion, identify

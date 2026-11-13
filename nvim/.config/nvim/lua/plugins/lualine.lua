@@ -24,7 +24,6 @@ return {
                         {
                             'diagnostics',
                             sources = { 'nvim_lsp' },
-                            symbols = { error = ' ', warn = ' ', info = ' ', hint = ' ' },
                         }
                     },
                     lualine_c = {
@@ -33,7 +32,6 @@ return {
                             path = 1, -- 0: Just filename, 1: Relative path, 2: Absolute path
                             symbols = {
                                 modified = ' ●',
-                                readonly = ' ',
                                 unnamed = '[No Name]',
                             }
                         }

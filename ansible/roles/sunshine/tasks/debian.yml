@@ -5,40 +5,32 @@
   changed_when: false
   failed_when: false
 
-- name: Track unsupported Sunshine deb target
-  ansible.builtin.set_fact:
-    dotfiles_failed_packages: "{{ (dotfiles_failed_packages | default([])) + ['sunshine'] }}"
-  when:
-    - sunshine_check.rc != 0
-    - sunshine_deb_release is not defined or sunshine_deb_release in ['', None]
-
-- name: Warn about unsupported Sunshine deb target
-  ansible.builtin.debug:
-    msg: >-
-      Sunshine release assets are not configured for
-      {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }} /
-      {{ ansible_facts.architecture }}; skipping Sunshine package install.
-  when:
-    - sunshine_check.rc != 0
-    - sunshine_deb_release is not defined or sunshine_deb_release in ['', None]
-
-- name: Download Sunshine deb package
-  ansible.builtin.get_url:
-    url: "{{ sunshine_deb_url }}"
-    dest: /tmp/sunshine.deb
-    mode: "0644"
-  when:
-    - sunshine_check.rc != 0
-    - sunshine_deb_release is defined
-    - sunshine_deb_release not in ['', None]
-
-- name: Install Sunshine
+- name: Install Sunshine from the latest release
+  when: sunshine_check.rc != 0
   block:
+    - name: Resolve the latest Sunshine release
+      ansible.builtin.uri:
+        url: "{{ sunshine_release_api_url }}"
+        headers:
+          Accept: application/vnd.github+json
+        return_content: true
+      register: sunshine_release
+      check_mode: false
+
+    - name: Select the Sunshine package for this system
+      ansible.builtin.set_fact:
+        sunshine_deb_url: >-
+          {{ sunshine_release.json.assets
+             | selectattr('name', 'search', sunshine_deb_asset_pattern)
+             | map(attribute='browser_download_url')
+             | first }}
+
     - name: Install Sunshine
       ansible.builtin.apt:
-        deb: /tmp/sunshine.deb
+        deb: "{{ sunshine_deb_url }}"
         state: present
       become: true
+
   rescue:
     - name: Track failed Sunshine package install
       ansible.builtin.set_fact:
@@ -47,19 +39,9 @@
     - name: Warn about failed Sunshine package install
       ansible.builtin.debug:
         msg: >-
-          Sunshine could not be installed from {{ sunshine_deb_url }} on
+          Sunshine has no installable release package for
           {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }} /
-          {{ ansible_facts.architecture }}; continuing without the package.
-  when:
-    - sunshine_check.rc != 0
-    - sunshine_deb_release is defined
-    - sunshine_deb_release not in ['', None]
-
-- name: Clean up deb package
-  ansible.builtin.file:
-    path: /tmp/sunshine.deb
-    state: absent
-  when: sunshine_check.rc != 0
+          {{ ansible_facts.architecture }}, or its download failed; continuing without it.
 
 - name: Install Sunshine firewall packages
   ansible.builtin.apt:
@@ -75,14 +57,14 @@
 
 - name: Ensure Sunshine config directory exists
   ansible.builtin.file:
-    path: "{{ ansible_env.HOME }}/.config/sunshine"
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/sunshine"
     state: directory
     mode: "0755"
   when: sunshine_command_check.rc == 0
 
 - name: Configure Sunshine CSRF allowed origins
   ansible.builtin.lineinfile:
-    path: "{{ ansible_env.HOME }}/.config/sunshine/sunshine.conf"
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/sunshine/sunshine.conf"
     regexp: "^csrf_allowed_origins\\s*="
     line: "csrf_allowed_origins = {{ sunshine_csrf_allowed_origins | join(',') }}"
     create: true
@@ -101,12 +83,16 @@
     daemon_reload: true
   when: sunshine_command_check.rc == 0
 
+# 48010 is the RTSP port; streams fail to start without it.
 - name: Allow Sunshine TCP ports through UFW
   community.general.ufw:
     rule: allow
-    port: "47984:47990"
+    port: "{{ item }}"
     proto: tcp
   become: true
+  loop:
+    - "47984:47990"
+    - "48010"
 
 - name: Allow Sunshine UDP ports through UFW
   community.general.ufw:

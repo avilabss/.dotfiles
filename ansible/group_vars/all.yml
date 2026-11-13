@@ -48,9 +48,6 @@ neovim_linux_architectures:
   arm64: arm64
 neovim_install_dir: "/opt/nvim"
 
-# OpenCode
-opencode_install_url: "https://opencode.ai/install"
-
 # OpenChamber
 openchamber_npm_package: "@openchamber/web"
 
@@ -65,5 +62,4 @@ sunshine_csrf_allowed_origins:
   - https://10.11.9.101:47990
 
 # Nerd Font
-nerd_font_name: "JetBrainsMono"
 nerd_font_url: "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip"
