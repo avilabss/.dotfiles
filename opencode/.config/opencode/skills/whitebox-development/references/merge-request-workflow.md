@@ -192,6 +192,19 @@ a duplicate.
 Before finishing, check the links, branch names, dependency refs, and duplicate
 sections.
 
+## Review comments
+
+When asked to address review comments, change the code and mark each comment you
+dealt with using a ✅ reaction:
+
+```sh
+glab api -X POST "projects/<url-encoded-project>/merge_requests/<iid>/notes/<note-id>/award_emoji?name=white_check_mark"
+```
+
+Never reply to a thread, resolve or reopen one, or approve the MR unless the user
+approved it. If a reply is needed, draft it in the conversation and post it only
+after the user approves that text.
+
 ## Merge and verify publication
 
 Begin only when the user authorizes merging this effort. Draft publication or a

@@ -89,7 +89,8 @@ whenever the user says to skip it.
 
 When the user asks for a ticket or problem to be delivered as an MR or PR, that
 request covers creating the branch, pushing it and opening the MR as a draft. It
-does not cover merging, marking it ready or closing the ticket.
+does not cover merging, marking it ready, closing the ticket, or posting any
+comment or reply.
 
 1. Ask for everything you need in one go at the start, then work without
    checking in.

@@ -18,10 +18,22 @@ is paid for in every session.
 
 ## What needs the user's say
 
-Pushing, opening or merging MRs, posting comments, deploying, deleting data,
-installing system software, and anything else that leaves this machine or is hard
-to undo. Do these when asked, and ask once when it's unclear. Having a tool that
-can do something is not permission to do it.
+Pushing, opening or merging MRs, retrying or cancelling CI, deploying, deleting
+data, installing system software, and anything else that leaves this machine or
+is hard to undo. Do these when asked, and ask once when it's unclear. Having a
+tool that can do something is not permission to do it.
+
+## Speaking for the user
+
+Never post words in the user's name: comments, replies to review threads, review
+verdicts, ticket comments, chat messages, email. This holds even when you were
+asked to open an MR or to address review feedback. If a reply seems useful, draft
+it in the conversation and post it only after the user approves that text.
+
+Addressing review comments means changing the code. When the user asked you to
+address them, mark each comment you dealt with using a ✅ reaction and say in your
+report what you did for each. Don't reply, and don't resolve, reopen or approve
+anything.
 
 ## Tools
 

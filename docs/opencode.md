@@ -55,6 +55,9 @@ itself:
   the draft. What is left is your review.
 - Merging, deploying and anything else that leaves the machine still happen only
   when you ask.
+- Agents don't post comments or replies in your name. When asked to address
+  review comments they fix the code and mark each one with a ✅ reaction. If a
+  reply is worth sending they draft it and post it only once you approve the text.
 
 You can always steer: "skip the review", "review only, don't fix", "plan first",
 "ask big-brain".
@@ -87,8 +90,6 @@ Two limits worth knowing:
 
 - The reviewer cannot use the edit tool but does have a shell, so "read-only" is
   an instruction, not a sandbox.
-- OpenChamber's per-session auto-accept answers permission prompts without you,
-  so an `ask` rule protects nothing. Use `deny` for anything that must not happen.
 
 ## Commands
 
