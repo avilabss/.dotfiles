@@ -11,8 +11,8 @@ Prepare the complete repository/ref inventory and review evidence using
 the [ReviewBundle](../../whitebox-review/SKILL.md#resolve-the-reviewbundle-first)
 rather than assuming proposed links are real. Record original comparison bases
 and exact reviewed revisions/state across the effort, including relevant
-unchanged providers/consumers. Individual repository or task approvals do not
-replace cumulative review.
+unchanged providers/consumers. Approving one repository does not approve the
+whole effort.
 
 Draft MR descriptions locally along with the change, including manual acceptance
 steps, required visuals and known gaps. Use the actual templates and relationship
@@ -170,9 +170,8 @@ relationship-only plugin descriptions.
 Preserve the project's Before Merge Checklist: testing, documentation where
 applicable, two code reviews with no outstanding comment, product review for
 user-facing changes, and internal dependency version bumps where applicable.
-Do not check review boxes merely because internal AI reviews passed. Report
-author understanding only after explicit human confirmation; AI review neither
-certifies that understanding nor replaces project code/product review.
+Do not check review boxes because an AI review passed; those boxes belong to the
+project's human code and product reviewers.
 
 ## Ticket
 

@@ -91,39 +91,36 @@ docs and include necessary commands only after verifying them against its target
 revision, with their working directory, prerequisites and effects where needed.
 Distinguish source verification from commands actually executed.
 
-## Compatibility decisions
+## Alpha: no backward compatibility
 
-For consequential packaging or shared-contract changes, establish the supported
-host/plugin/library combinations and the user-visible behavior before choosing
-an implementation. Inspect the repositories' guidance and actual contracts, not
-only the changed code. Keep the decision, evidence, alternatives, and known
-limits in the relevant tracked project docs or contracts, and link them from the
-core MR. Use `technical-documentation` for substantial explanations.
+Whitebox is in alpha. Only the current state has to work: core `main`, the
+plugins and SDKs that go with it, and the branches of the effort in hand. Spend
+no code or effort on anything older.
 
-- Distinguish source/API breaks from build-artifact, runtime, and dependency
-  resolution incompatibilities. An unchanged API does not prove that an older
-  compiled plugin will load or share dependencies correctly on a newer host.
-- For frontend packaging, trace the actual host and plugin federation/build
-  configuration, shared dependency versions/resolution, generated artifacts,
-  and loader behavior. Use the current project docs to locate the relevant build,
-  assembly and runtime contracts, then follow their implementation inputs and
-  consumers at the selected revisions. Establish what each package contains, when
-  output is built and validated, what is shared, and how mismatches fail.
-  A library name, analogy, or popularity claim is not compatibility evidence.
-- Select credible risk-appropriate scenarios: older published plugins on a newer
-  host, shared dependency/version resolution, upgrades or mixed-version operation,
-  and non-developer installation, failure, and recovery. State expected outcomes,
-  supported scope, and why excluded cases are unsupported or irrelevant. A small
-  plugin fix with no such risk does not need an unrelated version matrix.
-- Explain the end-user impact and migration/recovery tradeoff of deliberately
-  unsupported combinations. Do not assume every plugin supports every core
-  version or require indefinite backwards compatibility. Neither prebuilt assets
-  nor install-time building is correct by default; justify the choice from the
-  actual paths and supported scope.
+- Write no compatibility code: no shims, fallbacks, deprecated aliases, dual
+  code paths, version checks or flags kept so that an older core, plugin, SDK,
+  config or API keeps working. Change the contract and update every consumer in
+  the same effort.
+- Do not support, test or document older published plugins on a newer core,
+  mixed versions or upgrade paths.
+- When this change makes existing compatibility code unnecessary, remove it
+  rather than preserving it.
+- Schema migrations the framework needs still apply. Do not write conversions or
+  fallbacks to preserve old data unless the ticket asks for them.
 
-Unsupported critical claims block the dependent decision and implementation.
-Ask the user for a decision or for permission to run an experiment; do not
-substitute optimistic assumptions for evidence.
+What still has to hold is that everything current works together. Trace the
+actual providers and consumers of a changed contract across core, plugins and
+SDKs, including repositories you did not touch, and update each one.
+
+For packaging and frontend build changes, check what is really built, shipped
+and loaded rather than assuming it: the host and plugin federation and build
+configuration, shared dependency versions and their resolution, the generated
+artifacts and the loader. An unchanged API does not prove that a compiled plugin
+loads and shares dependencies correctly on the current host. Ask the user when a
+critical claim cannot be established; do not substitute an optimistic assumption.
+
+This rule belongs to the project's current stage. Replace this section when
+Whitebox leaves alpha.
 
 ## Repository layout
 

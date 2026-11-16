@@ -100,7 +100,8 @@ to assess commands, prerequisites and URLs at the reviewed revisions.
 
 - **Model registry**: locate model declarations, registration, lookup and migration
   paths; trace cross-plugin consumers before treating a rename or schema change as
-  local. Check existing data and supported migrations, not just fresh registration.
+  local. Check that migrations apply cleanly; preserving old data is not required
+  in alpha unless the ticket asks for it.
 - **Global class registry**: trace identifiers through the shared namespace and
   coordinate renames/removals with consumers. For inheritance, establish whether a
   lookup returns a class or a proxy instance and use the supported class-returning
@@ -145,36 +146,37 @@ to assess commands, prerequisites and URLs at the reviewed revisions.
   helper name does not establish compatible behavior or dependency sharing.
 - Frontend changes that affect flight, map, camera, device, recording, or mobile
   flows should include realistic cross-device or integration evidence when risk
-  is meaningful. Compare that evidence with the acceptance anchor's normal
-  journey and target environment; synthetic/component success cannot establish
+  is meaningful. Compare that evidence with the ticket's normal journey and
+  target environment; synthetic/component success cannot establish
   the complete feature. Report an unavailable target as a specific evidence gap.
 
-### Compatibility and artifact evidence
+### Current-state consistency and artifact evidence
 
-Apply the [development skill's compatibility decision criteria](../whitebox-development/SKILL.md#compatibility-decisions)
-to consequential packaging/shared-contract changes. Independently trace actual
-providers and consumers, including unchanged ones, and the federation, build,
-loader, and dependency-resolution configuration at the reviewed revisions.
-Separate source/API compatibility from artifact/runtime compatibility; accepting
+Whitebox is in alpha, so the development skill's
+[no-backward-compatibility rule](../whitebox-development/SKILL.md#alpha-no-backward-compatibility)
+applies to review too. Do not ask for support of older cores, plugins, SDKs,
+mixed versions or upgrade paths, and do not report their absence as a finding.
+Do report compatibility code the change adds or keeps without need: shims,
+fallbacks, deprecated aliases, dual code paths, version checks.
+
+What must hold is that everything current works together. For packaging or
+shared-contract changes, independently trace the actual providers and consumers,
+including unchanged ones, and the federation, build, loader and
+dependency-resolution configuration at the reviewed revisions. Separate
+source/API compatibility from artifact and runtime behaviour; accepting
 "federation handles it" without those contracts and configuration is not review.
-
-Check that selected scenarios establish the stated supported scope and user
-impact through the ordinary supported setup, provisioned data and consumer paths,
-not only convenient fixtures or the author's environment. For compatibility risks,
-include relevant older published plugins/newer hosts, shared version resolution,
-upgrades or mixed versions, and non-developer installation/error/recovery paths.
-Require evidence for a narrower policy and its tradeoffs, not universal backwards
-compatibility or an unrelated version matrix for a low-risk plugin fix.
+Check that the evidence comes from the ordinary supported setup, provisioned data
+and consumer paths, not only convenient fixtures or the author's environment.
 
 For packaging/production-install changes, inspect built/published-equivalent
 artifacts and verify the required execution evidence as well as relevant dev
 behavior. Trace installed consumer refs and lock/dependency state; editable-only
 success can mask missing packaged files and is not artifact validation. Local
-artifact tests need no registry publication. Review-only authority permits
-inspection of evidence, not installing packages or running mutating experiments.
+artifact tests need no registry publication. A review inspects evidence; it
+does not install packages or run mutating experiments.
 Distinguish inspected source from executed checks. Unsupported critical claims
-or missing required validation block approval; identify the decision/evidence
-owner and next action rather than assuming compatibility.
+or missing required validation block approval; say what is missing and what
+would supply it rather than assuming it works.
 
 ### `plugins-temporary` and CI/sandbox coherence
 
@@ -238,8 +240,8 @@ and coordinated-plugin exceptions.
 
 State the reviewed scope/state, evidence, limits, and readiness separately from
 findings. An explicitly requested early/draft review can report useful findings
-without final approval. AI approval does not certify human author understanding
-or replace the project's two code reviews and applicable product review. A
+without final approval. An AI review does not replace the project's two code
+reviews and applicable product review. A
 report does not authorize posting, approving, or other external actions;
 `/wb-review` returns its report only in-session and never mutates reviewed or
 external state.

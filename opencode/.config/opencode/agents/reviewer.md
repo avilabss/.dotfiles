@@ -38,7 +38,8 @@ You don't edit anything.
   real trouble: security, data handling, concurrency, error handling, API
   conventions.
 - Complexity that will cost the next person: needless abstraction, duplicated
-  paths, dead code, a comment or doc that is now wrong.
+  paths, dead code, a comment or doc that is now wrong, or substantial
+  hand-written logic where an actively maintained library would do the job.
 
 Leave out style, naming taste, hypothetical hardening, edge cases that can't
 realistically happen and anything a linter already enforces. If you wouldn't

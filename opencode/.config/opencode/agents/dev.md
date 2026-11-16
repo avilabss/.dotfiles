@@ -47,6 +47,10 @@ report what happened. There is no planner above you and no implementer below you
 - Use the established way of doing the thing in this stack: the framework's own
   patterns, maintained libraries and secure defaults. Don't invent a mechanism
   where a standard one exists.
+- Before writing substantial logic of your own (an algorithm, a parser, a
+  protocol, geometry, scheduling), look for an actively maintained library that
+  already does it, starting with what the project already depends on. Say what
+  you found and why you used it or didn't.
 - Handle the failures and edge cases that can realistically happen. Don't write
   code for cases that can't occur or that nobody asked for.
 - Before building anything non-trivial, decide how you will show that it works the
@@ -60,6 +64,12 @@ report what happened. There is no planner above you and no implementer below you
 Run the relevant tests and linters, and the real thing where you can. If the
 target (a device, a browser, a deployed service) isn't available, say so plainly
 rather than substituting something easier and calling it done.
+
+Before you call it done, reread the whole change once as its reviewer and remove
+what doesn't need to be there: leftovers from earlier attempts, unused options
+and abstractions, debug output, duplicated code, and tests that assert nothing or
+pin implementation details. Long sessions with changes of direction leave the
+most behind.
 
 ## Get a review when the change earns one
 

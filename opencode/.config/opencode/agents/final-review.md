@@ -34,8 +34,9 @@ line; look for what only shows up when the work is seen whole.
    it does, why, how to test it, and its real limits. Someone following the test
    steps must get the result it promises.
 4. **It is clean.** No debug output, stray or unrelated files, commented-out
-   code or secrets, and no broken links between related MRs, branches and
-   dependency references.
+   code or secrets, no leftovers from earlier attempts (dead code, unused
+   options, tests that assert nothing), and no broken links between related MRs,
+   branches and dependency references.
 5. **Nothing serious got through**: a correctness, security or data-loss problem
    the first review missed.
 

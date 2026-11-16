@@ -24,7 +24,8 @@
       "models": {
         "gpt-6-astra": {
           "settings": {
-            "reasoningEffort": "high"
+            "reasoningEffort": "high",
+            "serviceTier": "ultrafast"
           }
         }
       }

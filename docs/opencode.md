@@ -74,6 +74,12 @@ slower one makes its single review pass. `opus` and `fable` are the Claude CLI's
 for the current Opus and Fable (5.5 and 5.2 today); they move when a new one
 ships, and the CLI drops the versioned id for whichever model is current.
 
+Astra runs on OpenAI's Ultrafast tier, set by `serviceTier` under
+`providers.openai.models.gpt-6-astra.settings` in `opencode.json`. In a quick
+test it generated about three times faster than standard, and it uses plan
+allowance faster. The setting is not in OpenCode's published config schema, so
+if a later version stops honouring it, remove the line to return to standard.
+
 To change a model, edit the `model:` line in the agent's file and restart
 OpenCode. The hidden `title` agent's model is in `opencode.json`.
 

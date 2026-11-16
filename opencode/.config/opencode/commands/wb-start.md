@@ -14,6 +14,6 @@ Check that the local worktrees and dependency setup are usable before changing
 code.
 
 Take the ticket through to draft MRs: once the final review says it is ready,
-push the branches and open the MRs as drafts, following the skill's publication
-order. Merging, marking MRs ready, releases, ticket closure and CI retries stay
+push the branches, open the MRs as drafts and add their links to the ticket,
+following the skill's publication order. Merging, marking MRs ready, releases, ticket closure and CI retries stay
 with me.
