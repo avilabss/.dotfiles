@@ -95,8 +95,11 @@ comment or reply.
 1. Ask for everything you need in one go at the start, then work without
    checking in.
 2. Build it, check it and get the `reviewer` pass as above.
-3. Write the MR description: what changed and why, how to test it, what you
-   verified and what you didn't.
+3. Write the MR description for the person who will review it: what changed and
+   why, and how to try it by hand as numbered steps. Leave out commands that run
+   automated tests and lists of what you ran (CI shows those), and any note or
+   guess carried over from earlier work. What could not be checked gets one
+   short line.
 4. Before anything is pushed, ask `final-review` once, on the complete change
    and its description. Fix what it finds. Send it back only if the fix was
    substantial, and only once.

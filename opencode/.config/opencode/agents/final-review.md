@@ -32,7 +32,9 @@ line; look for what only shows up when the work is seen whole.
    can't run something, say so.
 3. **The description is true.** The MR description has to match the change: what
    it does, why, how to test it, and its real limits. Someone following the test
-   steps must get the result it promises.
+   steps must get the result it promises. It holds only what a reviewer needs:
+   no commands for automated tests, no list of tests run, no leftover notes or
+   guesses from earlier sessions.
 4. **It is clean.** No debug output, stray or unrelated files, commented-out
    code or secrets, no leftovers from earlier attempts (dead code, unused
    options, tests that assert nothing), and no broken links between related MRs,

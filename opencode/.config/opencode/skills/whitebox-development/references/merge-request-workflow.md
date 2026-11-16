@@ -115,26 +115,30 @@ testing gaps; private artifact links must not be required reproduction inputs.
   Link durable architectural detail rather than copying it. For substantial
   changes, give a short reading order and identify risky paths. Do not include
   a session diary or successive simplification/progress history.
-- **Testing**: give human **manual feature acceptance** steps: minimum needed
-  setup, meaningful actions and observable expected results. Select applicable
-  routes, not all by rote: Sandbox Testing Instructions for suitable sandbox/container
-  behavior; Developer Testing Instructions for local setup when needed, or hardware
-  such as an OPi for actual device/runtime behavior. Use Common Testing Instructions
-  only for genuinely shared actions when multiple routes are selected. Link current
-  authoritative setup docs; discover prerequisites, commands and worktree-specific URLs
-  using the [current-source rule](../SKILL.md#discover-current-commands-and-setup),
-  not an old MR's recipe. Include only necessary revision-verified commands, not a
-  durable cookbook or personal worker allocation, snapshot or synchronization steps.
-  Do not make an allocated device's destructive reset a routine acceptance prerequisite.
-  Separate expected outcomes from observed results; never imply unexecuted checks passed.
-  Automated suite-running recipes, test counts/logs, generations/hashes and
-  historical proof inventories are not the default human testing content.
-  CI owns automated results. Do not manually edit Sandbox Hosting.
-- **Anything Else?**: state genuine actionable limitations briefly and once where
-  they affect review/testing, with owner/next action for blockers. For example,
-  if the sandbox is unavailable, give a usable local route only if established;
-  do not invent a working environment or claim unobserved success. Link relevant
-  issues/jobs for deep failure diagnosis instead of copying it into the prose.
+- **Testing**: the manual steps a human reviewer follows to see the feature work,
+  and nothing else.
+  - Write setup and test steps as a numbered list, one action per step, with the
+    result to expect where it matters. No paragraphs of instructions.
+  - Never include commands that run automated tests, or lists of the tests you
+    ran. CI runs them and shows the results.
+  - Use only the routes that apply: Sandbox Testing Instructions for sandbox or
+    container behaviour, Developer Testing Instructions for a local setup, and
+    hardware such as an OPi for real device behaviour. Put steps that several
+    routes share under Common Testing Instructions once; a route that adds
+    nothing to them just says "Follow the common instructions".
+  - Link the current setup docs rather than copying them, and find commands and
+    URLs with the [current-source rule](../SKILL.md#discover-current-commands-and-setup),
+    not from an old MR. No personal worker, snapshot or sync steps, and no
+    destructive device reset as a routine prerequisite.
+  - Do not manually edit Sandbox Hosting.
+- **Anything Else?**: only what the reviewer needs and cannot see elsewhere, said
+  once: a real limitation, or what could not be checked (for example "Not checked:
+  physical phones and tablets, Firefox and Safari"). Leave out the obvious and
+  anything automation already handles, such as the temporary-dependency cleanup CI
+  does at merge. Never invent a working environment or claim a result nobody
+  observed.
+- **Follow-up Issues Or MRs**: real, linked issues or MRs only. No guesses about
+  unproven causes and no notes for a future session.
 
 Omit unused optional sections, empty testing routes and template prompts rather than
 leaving placeholders or N/A scaffolding. Keep the required Before Merge Checklist and
@@ -145,7 +149,9 @@ route determine the description's depth, not a mandatory inventory or length cap
 GitLab's Draft status already tells readers this is a draft. Put actionable gaps
 briefly in the relevant template section, not an opening AI-readiness disclaimer
 or repeated AI-versus-human approval language. Replace stale text rather than
-appending progress reports. Approval requirements belong in the workflow and
+appending progress reports. When you update an existing description, reread
+every line you keep or restore: text from an earlier session is not automatically
+still true or worth keeping. Approval requirements belong in the workflow and
 checklist below.
 
 Concise prose does not relax validation. Do the development skill's revision,
