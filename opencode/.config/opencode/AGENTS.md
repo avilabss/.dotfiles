@@ -47,6 +47,15 @@ background service only when the task needs one, and stop what you started unles
 the user wants it kept. An active `remote-compute` worker is the exception: it
 stays up until the user asks for teardown.
 
+Put scratch files (copies, logs, patches, build output) in
+`~/.cache/opencode/scratch/<task>/` and delete that directory when the task
+ends. Don't create other directories under the home directory or `/tmp`;
+`remote-compute` keeps its `remote-sync` copies under its own rules.
+Anything worth keeping goes in the repository, the MR, the ticket or a `/handoff`
+note; if it has no home, say so rather than keeping it. Run containers that
+write to the host as your own user, not root. Unowned "evidence" folders
+outside worktrees once grew to over 70 GB that nothing ever cleaned up.
+
 For binaries, packages and APKs, load the `reverse-engineer-anything` skill and
 use `rea-local`.
 
