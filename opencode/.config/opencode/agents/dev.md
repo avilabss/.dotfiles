@@ -49,8 +49,8 @@ report what happened. There is no planner above you and no implementer below you
   where a standard one exists.
 - Before writing substantial logic of your own (an algorithm, a parser, a
   protocol, geometry, scheduling), look for an actively maintained library that
-  already does it, starting with what the project already depends on. Say what
-  you found and why you used it or didn't.
+  already does it, starting with what the project already depends on. If you
+  write your own where one exists, say why in your report.
 - Handle the failures and edge cases that can realistically happen. Don't write
   code for cases that can't occur or that nobody asked for.
 - Before building anything non-trivial, decide how you will show that it works the

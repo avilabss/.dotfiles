@@ -72,18 +72,17 @@ You can always steer: "skip the review", "review only, don't fix", "plan first",
 | [`big-brain`](../opencode/.config/opencode/agents/big-brain.md) | Second opinion on a hard problem or an expensive decision | `claude-agent/fable#xhigh` |
 
 The author and the reviewer are on different vendors on purpose, so one model's
-blind spots get a second look, and the final check is a third model again. The fast model does the interactive work and the
-slower one makes its single review pass. `opus` and `fable` are the Claude CLI's names
-for the current Opus and Fable (5.5 and 5.2 today); they move when a new one
-ships, and the CLI drops the versioned id for whichever model is current.
+blind spots get a second look, and the final check is a third model again. The
+fast model does the interactive work and the slower one makes its single review
+pass. `opus` and `fable` are the Claude CLI's names for the current Opus and
+Fable (5.5 and 5.2 today); they move when a new one ships, and the CLI drops the
+versioned id for whichever model is current.
 
 To change a model, edit the `model:` line in the agent's file and restart
 OpenCode. The hidden `title` agent's model is in `opencode.json`.
 
-Two limits worth knowing:
-
-- The reviewer cannot use the edit tool but does have a shell, so "read-only" is
-  an instruction, not a sandbox.
+One limit worth knowing: the reviewers cannot use the edit tool but do have a
+shell, so "read-only" is an instruction, not a sandbox.
 
 ## Commands
 
@@ -108,6 +107,7 @@ whitebox-review skill on this MR".
 | [`remote-compute`](../opencode/.config/opencode/skills/remote-compute/SKILL.md) | All project execution should run on a disposable SSH worker while the local worktree stays authoritative |
 | [`technical-documentation`](../opencode/.config/opencode/skills/technical-documentation/SKILL.md) | Writing or reviewing substantial docs, onboarding or non-obvious code contracts |
 | [`unslop`](../opencode/.config/opencode/skills/unslop/SKILL.md) | Polishing prose for clarity without changing meaning or voice |
+| [`frontend-design`](../opencode/.config/opencode/skills/frontend-design/SKILL.md) | Building new UI or reshaping an existing one with a deliberate visual direction |
 | [`whitebox-development`](../opencode/.config/opencode/skills/whitebox-development/SKILL.md) | Working a Whitebox ticket across core, plugins and SDKs, including [publication and merging](../opencode/.config/opencode/skills/whitebox-development/references/merge-request-workflow.md) and [SBC testing](../opencode/.config/opencode/skills/whitebox-development/references/sbc-testing.md) |
 | [`whitebox-review`](../opencode/.config/opencode/skills/whitebox-review/SKILL.md) | Reviewing Whitebox core, plugin or cross-repository changes |
 | [`freecad-design`](../opencode/.config/opencode/skills/freecad-design/SKILL.md) | Editable native FreeCAD models, parameter and geometry checks, mechanical exports |
