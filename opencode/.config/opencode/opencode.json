@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "openai/gpt-6-astra",
+  "model": "openai/gpt-6.2-astra",
   "default_agent": "dev",
   "permissions": [
     {
@@ -22,7 +22,7 @@
   "providers": {
     "openai": {
       "models": {
-        "gpt-6-astra": {
+        "gpt-6.2-astra": {
           "settings": {
             "reasoningEffort": "high"
           }

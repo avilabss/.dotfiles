@@ -67,7 +67,7 @@ You can always steer: "skip the review", "review only, don't fix", "plan first",
 | Agent | Use | Model |
 |---|---|---|
 | [`dev`](../opencode/.config/opencode/agents/dev.md) | Default. Plans when needed, edits, runs, verifies and reports | `claude-agent/opus#high` |
-| [`reviewer`](../opencode/.config/opencode/agents/reviewer.md) | One read-only pass over a finished change; can run tests | `openai/gpt-6-astra#high` |
+| [`reviewer`](../opencode/.config/opencode/agents/reviewer.md) | One read-only pass over a finished change; can run tests | `openai/gpt-6.2-astra#high` |
 | [`final-review`](../opencode/.config/opencode/agents/final-review.md) | Once, before a draft MR is opened: is the whole deliverable ready for you? Reruns the checks itself | `claude-agent/fable#high` |
 | [`big-brain`](../opencode/.config/opencode/agents/big-brain.md) | Second opinion on a hard problem or an expensive decision | `claude-agent/fable#xhigh` |
 

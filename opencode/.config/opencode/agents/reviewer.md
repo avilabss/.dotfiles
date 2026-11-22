@@ -1,7 +1,7 @@
 ---
 description: Reviews a finished change once and reports what would actually hurt.
 mode: subagent
-model: openai/gpt-6-astra#high
+model: openai/gpt-6.2-astra#high
 permissions:
   - action: edit
     resource: "*"
