@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "blender-mcp",
+      "args": []
+    },
+    "rea": {
+      "command": "rea-local",
+      "args": ["mcp"]
+    },
+    "freecad": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/home/avi/.var/app/org.freecad.FreeCAD/data/FreeCAD/v1-1/Mod/freecad-mcp",
+        "run",
+        "--locked",
+        "--no-dev",
+        "freecad-mcp"
+      ]
+    }
+  }
+}

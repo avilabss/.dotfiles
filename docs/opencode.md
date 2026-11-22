@@ -121,9 +121,51 @@ you are happy to lose. `/remote-compute-cleanup` wipes the worker's local state.
 Neither ever covers external or shared systems.
 
 The hardware skills were proven on Fedora 44 with the FreeCAD 1.1.4 Flatpak and
-KiCad CLI 10.0.8. You install those applications; bootstrap does not. The
-`freecad` MCP server stays disabled because its bridge can replay a mutation
-after a lost response; the skills use headless macros and the KiCad CLI instead.
+KiCad CLI 10.0.8. You install those applications; bootstrap does not. The skills
+use headless macros and the KiCad CLI. The `freecad` MCP server is also enabled
+(see [MCP servers](#mcp-servers)); it needs freecad-mcp v0.1.32 or later, the
+first release whose client never resends a call after a lost response. Older
+versions could apply one change twice.
+
+## MCP servers
+
+OpenCode starts a stdio MCP server once per open directory, and OpenChamber gives
+every chat its own directory, so local servers used to pile up. Instead, one
+systemd user service, `opencode-mcp`, runs [`mcp-proxy`](https://github.com/sparfenyuk/mcp-proxy)
+with one copy of each server, and `opencode.json` connects to it over HTTP:
+
+| Server | URL | Needs |
+|---|---|---|
+| `blender` | `http://127.0.0.1:18765/servers/blender/mcp` | Blender 5.1+ running; the MCP add-on listens on port 9876 |
+| `freecad` | `http://127.0.0.1:18765/servers/freecad/mcp` | FreeCAD running with the freecad-mcp add-on's RPC server |
+| `rea` | `http://127.0.0.1:18765/servers/rea/mcp` | `rea-setup` (below) |
+
+The servers are listed in
+[`opencode/.config/opencode-mcp/servers.json`](../opencode/.config/opencode-mcp/servers.json);
+the unit is [`opencode-mcp.service`](../opencode/.config/systemd/user/opencode-mcp.service).
+Install or update everything with:
+
+```bash
+./bootstrap.sh --tags opencode   # links the files
+opencode-mcp-setup               # mcp-proxy, Blender Lab's server and add-on, starts the service
+```
+
+`opencode-mcp-setup` pins `mcp-proxy` 0.15.0 and Blender Lab's official
+[MCP server](https://www.blender.org/lab/mcp-server/) v1.0.3 (cloned to
+`~/.local/share/blender-mcp`; the PyPI `blender-mcp` is a different project). It
+installs the add-on from its checksummed release zip and turns on Blender's
+**Allow Online Access**, without which the add-on won't listen. The FreeCAD
+server comes from your freecad-mcp checkout under the FreeCAD Flatpak's `Mod`
+directory; update it with `git pull` there.
+
+The Blender and FreeCAD tools run any Python the model writes, with your
+permissions. The proxy listens on loopback only with CORS off, so web pages
+can't reach it, but any local program can. Blender's own HTTP mode is not used
+because it allows every origin.
+
+After editing `servers.json`, run `systemctl --user restart opencode-mcp`; open
+directories reconnect on their next tool call, or use `/mcps` to reconnect.
+`journalctl --user -u opencode-mcp` shows the servers' logs.
 
 ## Shared rules
 
@@ -180,9 +222,8 @@ rea-local function /absolute/path/to/program main --provider ghidra --format jso
 rea-local inspect-android-package /absolute/path/to/app.apk --format json
 ```
 
-Agents use `rea-local` from the shell. The `rea` MCP server is also registered in
-`opencode.json` but disabled; set `"disabled": false` or switch it on in
-OpenChamber if you want the MCP tools, then reload. A project-level `rea` entry
+Agents use `rea-local` from the shell, and the `rea` MCP tools come through the
+shared service (see [MCP servers](#mcp-servers)). A project-level `rea` entry
 replaces the global one entirely. Don't run `rea setup` or `rea update` over this
 configuration: REA 6.4.0 expects the older OpenCode config shape. To upgrade,
 change the pinned version (and the engine URL and checksum when needed) in

@@ -52,32 +52,25 @@
   },
   "mcp": {
     "servers": {
+      "blender": {
+        "type": "remote",
+        "url": "http://127.0.0.1:18765/servers/blender/mcp",
+        "oauth": false
+      },
       "freecad": {
-        "type": "local",
-        "command": [
-          "/home/avi/.local/bin/uv",
-          "--directory",
-          "/home/avi/.var/app/org.freecad.FreeCAD/data/FreeCAD/v1-1/Mod/freecad-mcp",
-          "run",
-          "--locked",
-          "--no-dev",
-          "freecad-mcp"
-        ],
-        "disabled": true
+        "type": "remote",
+        "url": "http://127.0.0.1:18765/servers/freecad/mcp",
+        "oauth": false
       },
       "rea": {
-        "type": "local",
-        "command": [
-          "/bin/sh",
-          "-c",
-          "exec \"$HOME/.local/bin/rea-local\" mcp"
-        ],
+        "type": "remote",
+        "url": "http://127.0.0.1:18765/servers/rea/mcp",
+        "oauth": false,
         "timeout": {
           "startup": 30000,
           "catalog": 30000,
           "execution": 600000
-        },
-        "disabled": true
+        }
       }
     }
   },

@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Installs the shared MCP service (opencode-mcp.service) and the pinned Blender Lab
+# MCP server and add-on. Safe to rerun. REA comes from rea-setup; FreeCAD's server
+# from its own add-on checkout.
+export PATH="$HOME/.local/bin:$PATH"
+proxy_version=0.15.0
+blender_tag=v1.0.3
+blender_commit=2cea8d566dde07fbac28a61d698909d69724e853
+addon_sha256=a7a9da816192502e5a0a202a396444e266b47d8fc4f74ad4698048bd43040707
+source="$HOME/.local/share/blender-mcp"
+
+for tool in uv git blender curl systemctl; do
+  command -v "$tool" >/dev/null || { echo "opencode-mcp-setup needs $tool." >&2; exit 1; }
+done
+
+if [[ "$(mcp-proxy --version 2>/dev/null)" != "mcp-proxy $proxy_version" ]]; then
+  uv tool install --force "mcp-proxy==$proxy_version"
+fi
+
+# Blender Lab's server is not on PyPI (the PyPI "blender-mcp" is an unrelated project).
+if [[ ! -d "$source/.git" ]]; then
+  git clone --quiet https://projects.blender.org/lab/blender_mcp.git "$source"
+fi
+if [[ "$(git -C "$source" rev-parse HEAD)" != "$blender_commit" ]]; then
+  git -C "$source" fetch --quiet --depth 1 origin "refs/tags/$blender_tag:refs/tags/$blender_tag"
+  git -C "$source" -c advice.detachedHead=false checkout --quiet "$blender_commit"
+fi
+# Reinstall unless the installed tool is this version, built from this checkout.
+tool="$(uv tool dir)/blender-mcp"
+installed="$("$tool/bin/python" -c 'import importlib.metadata as m; print(m.version("blender-mcp"))' 2>/dev/null || true)"
+if [[ "$installed" != "${blender_tag#v}" ]] || ! grep -qF "directory = \"$source/mcp\"" "$tool/uv-receipt.toml" 2>/dev/null; then
+  uv tool install --force --reinstall "$source/mcp"
+fi
+
+extensions="$(blender --background --factory-startup --python-expr \
+  'import bpy; print("EXT=" + bpy.utils.user_resource("EXTENSIONS"))' 2>/dev/null | sed -n 's/^EXT=//p')"
+manifest="$extensions/user_default/mcp/blender_manifest.toml"
+if ! grep -qx "version = \"${blender_tag#v}\"" "$manifest" 2>/dev/null; then
+  archive="$(mktemp --suffix=.zip)"
+  trap 'rm -f "$archive"' EXIT
+  curl --fail --silent --show-error --location --retry 2 --output "$archive" \
+    "https://projects.blender.org/lab/blender_mcp/releases/download/$blender_tag/mcp-${blender_tag#v}.zip"
+  echo "$addon_sha256  $archive" | sha256sum --check --quiet
+  blender --background --command extension install-file --repo user_default --enable "$archive"
+fi
+# The add-on refuses to listen unless Blender may go online; Auto Start is its default.
+# Blender exits 0 after a Python error unless told otherwise.
+blender --background --python-exit-code 1 --python-expr '
+import bpy
+prefs = bpy.context.preferences
+prefs.system.use_online_access = True
+if "bl_ext.user_default.mcp" not in prefs.addons:
+    bpy.ops.preferences.addon_enable(module="bl_ext.user_default.mcp")
+if "bl_ext.user_default.mcp" not in prefs.addons:
+    raise SystemExit("The Blender MCP add-on could not be enabled.")
+bpy.ops.wm.save_userpref()
+' >/dev/null
+
+systemctl --user daemon-reload
+# No restart here: it drops every open OpenCode connection to these servers.
+systemctl --user enable --now opencode-mcp.service
+printf 'Shared MCP servers run at http://127.0.0.1:18765/servers/<name>/mcp\n'
+printf 'After editing ~/.config/opencode-mcp/servers.json: systemctl --user restart opencode-mcp\n'
+printf 'Check them with: systemctl --user status opencode-mcp; opencode mcp list\n'

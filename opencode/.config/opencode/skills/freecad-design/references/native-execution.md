@@ -59,14 +59,17 @@ timeout --signal=TERM --kill-after=5s 90s flatpak run \
 
 Check resolved native config paths and versions; per-process redirects avoid writing
 the user's settings. Do not set persistent Flatpak overrides, grant the whole home,
-attach a user's GUI or enable the disabled MCP to make a failing command work.
+attach a user's GUI or switch to the MCP bridge to make a failing command work.
 Native Python is arbitrary code. Reviewed effects and these launch restrictions
 are not a general secure execution service. Keep credentials/unrelated documents
 outside the environment. On timeout inspect owned leftovers/artifacts before deciding
 what to stop or repair; no blind retry and no killing unrelated processes.
 
-FreeCAD MCP mutation remains deferred because [#183](https://github.com/neka-nat/freecad-mcp/issues/183)
-reports response-loss replay; [draft #184](https://github.com/neka-nat/freecad-mcp/pull/184)
-was unmerged at research time and disclaims exactly-once. Reassess disposition and
-native behavior under separate authority before adopting a bridge. Other native
+The `freecad` MCP server is enabled and drives the user's running FreeCAD GUI, so
+it is for interactive work the user asked for, not a substitute for the headless
+path above. [#184](https://github.com/neka-nat/freecad-mcp/pull/184), released in
+freecad-mcp v0.1.32, stops the client replaying a call after a lost response
+([#183](https://github.com/neka-nat/freecad-mcp/issues/183)); it still disclaims
+exactly-once. A lost response raises an error saying the change may already have
+applied: inspect the document before retrying a modifying call. Other native
 installations are unverified alternatives, not a promised platform matrix.

@@ -1,0 +1,18 @@
+# One copy of each local MCP server, shared by every OpenCode directory over
+# Streamable HTTP. OpenCode starts a stdio server once per open directory, and
+# OpenChamber gives every chat its own directory, so stdio servers multiplied.
+# Servers: ~/.config/opencode-mcp/servers.json. Installed by opencode-mcp-setup.
+[Unit]
+Description=Shared MCP servers for OpenCode
+After=network.target
+
+[Service]
+WorkingDirectory=%h
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Loopback only, no CORS: the Blender tools run arbitrary Python in Blender.
+ExecStart=%h/.local/bin/mcp-proxy --host 127.0.0.1 --port 18765 --pass-environment --named-server-config %h/.config/opencode-mcp/servers.json
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
