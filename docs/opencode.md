@@ -91,6 +91,7 @@ shell, so "read-only" is an instruction, not a sandbox.
 | [`/review [scope]`](../opencode/.config/opencode/commands/review.md) | One independent review of the current change |
 | [`/simplify [scope]`](../opencode/.config/opencode/commands/simplify.md) | Simplify the current change without changing what it does |
 | [`/handoff [focus]`](../opencode/.config/opencode/commands/handoff.md) | Write a note under `~/.local/state/opencode/handoffs/` for a fresh session |
+| [`/audit [scope]`](../opencode/.config/opencode/commands/audit.md) | Audit a repository or module with the `code-audit` skill; reports first, fixes only when asked |
 | [`/harvest [scope]`](../opencode/.config/opencode/commands/harvest.md) | Up to three lasting improvements from finished work, and what to delete |
 | [`/wb-start <ticket> <branch> [context]`](../opencode/.config/opencode/commands/wb-start.md) | Start or continue a Whitebox ticket |
 | [`/wb-review <url> [...]`](../opencode/.config/opencode/commands/wb-review.md) | Read-only review of one Whitebox effort |
@@ -104,6 +105,7 @@ whitebox-review skill on this MR".
 | Skill | Use it when |
 |---|---|
 | [`diagnosing-bugs`](../opencode/.config/opencode/skills/diagnosing-bugs/SKILL.md) | A hard, intermittent, recurrent or performance bug needs disciplined diagnosis |
+| [`code-audit`](../opencode/.config/opencode/skills/code-audit/SKILL.md) | Auditing or maintaining a whole repository or module rather than one change |
 | [`remote-compute`](../opencode/.config/opencode/skills/remote-compute/SKILL.md) | All project execution should run on a disposable SSH worker while the local worktree stays authoritative |
 | [`technical-documentation`](../opencode/.config/opencode/skills/technical-documentation/SKILL.md) | Writing or reviewing substantial docs, onboarding or non-obvious code contracts |
 | [`unslop`](../opencode/.config/opencode/skills/unslop/SKILL.md) | Polishing prose for clarity without changing meaning or voice |
