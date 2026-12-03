@@ -25,7 +25,8 @@ as described in [Fixing](#fixing).
    registration or config will look unused when it is not.
 3. With a scope, stay inside it but follow its callers and consumers out. With
    no scope on a large repository, pick areas by risk: frequent churn
-   (`git log --format= --name-only | sort | uniq -c | sort -rn`), code that
+   over the last year or so (`git log --since=1.year --format= --name-only`,
+   counted per file, ignoring files that no longer exist), code that
    handles money, auth, user data or deletion, and code nobody has touched in
    years that everything still depends on. Say which areas you skipped.
 
@@ -35,9 +36,12 @@ Run the tests, linters, type checks and the build once, and note anything that
 fails, is skipped, is flaky or is disabled in CI. Use the ecosystem's own
 dependency and advisory tools when they are installed (`npm outdated` and
 `npm audit`, `pip-audit`, `cargo audit`, `govulncheck`, `osv-scanner` and the
-like). Don't install system software to run them; if a check needs a tool that
-isn't there, name it under what you didn't check. Nothing you run may deploy,
-migrate, publish or write outside the working tree.
+like). Most of these send the dependency list to a registry or advisory
+service. That is fine for public dependencies; if the project uses private
+packages or a private registry, ask before sending that list anywhere. Don't
+install system software to run them; if a check needs a tool that isn't there,
+name it under what you didn't check. Nothing you run may deploy, migrate,
+publish or write outside the working tree.
 
 ## What to look for
 
@@ -80,8 +84,12 @@ Each finding needs evidence you checked, not a pattern you noticed:
   path is reachable from this code.
 - Before calling a doc wrong, check the code it describes, and run the command
   where that is cheap and safe.
-- Before calling a test worthless, break the behaviour it claims to cover in a
-  throwaway edit and see whether it fails, where that is cheap. Revert the edit.
+- Before calling a test worthless, trace what it actually asserts against the
+  behaviour its name claims. Where that is cheap, break that behaviour in a
+  disposable copy (a `git worktree` in your scratch directory, removed
+  afterwards), never in the checkout you were given, and see whether the test
+  fails. A test that survives one break missed that regression; it is worthless
+  only if it guards nothing that another test doesn't.
 
 Mark each finding **verified** (you ran or traced it) or **suspected** (it looks
 that way and you say what would confirm it).
@@ -110,8 +118,8 @@ the report:
 
 - Apply only what keeps behaviour the same or was explicitly chosen. Dependency
   bumps within the allowed range, removal of verified dead code, deletion of
-  tests shown to check nothing and corrected docs qualify. Major upgrades, library swaps and removing anything public need
-  the user's say.
+  tests traced to guard nothing and corrected docs qualify. Major upgrades,
+  library swaps and removing anything public need the user's say.
 - Keep each fix separate so it can be reviewed and reverted on its own, and
   rerun the relevant checks after each one.
 - Ask `reviewer` once on the finished set, as for any change of that size.

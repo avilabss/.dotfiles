@@ -79,7 +79,7 @@ Fable (5.5 and 5.2 today); they move when a new one ships, and the CLI drops the
 versioned id for whichever model is current.
 
 To change a model, edit the `model:` line in the agent's file and restart
-OpenCode. The hidden `title` agent's model is in `opencode.json`.
+OpenCode. `/audit` runs `dev` on its own model, set in its command file. The hidden `title` agent's model is in `opencode.json`.
 
 One limit worth knowing: the reviewers cannot use the edit tool but do have a
 shell, so "read-only" is an instruction, not a sandbox.
