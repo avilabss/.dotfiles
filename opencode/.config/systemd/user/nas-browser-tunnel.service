@@ -1,6 +1,8 @@
 # The lab's shared browser (homelab-setup's nas_browser): its CDP is on the NAS's loopback only,
-# so the coding agents' chrome-devtools MCP server reaches it through this tunnel on 127.0.0.1:9222.
-# The NAS's SSH forwards to that port and nothing else.
+# so the coding agents' chrome-devtools MCP server (the `chrome` server in opencode.json) reaches it
+# through this tunnel on 127.0.0.1:9222, under its token: a copy of the NAS's
+# /mnt/DataVault/browser/cdp-token in ~/.config/nas-browser/cdp-token (mode 600, not in this repo).
+# The NAS's SSH lets only this account forward, and only to that port.
 [Unit]
 Description=SSH tunnel to the NAS's shared browser (CDP)
 Wants=network-online.target

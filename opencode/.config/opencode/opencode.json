@@ -73,7 +73,7 @@
       },
       "chrome": {
         "type": "local",
-        "command": ["npx", "-y", "chrome-devtools-mcp@1.15.0", "--browserUrl=http://127.0.0.1:9222"],
+        "command": ["sh", "-c", "exec npx -y chrome-devtools-mcp@1.15.0 --browserUrl=http://127.0.0.1:9222/$(cat ~/.config/nas-browser/cdp-token)"],
         "cwd": "~",
         "pool": true
       },
