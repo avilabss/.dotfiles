@@ -71,6 +71,12 @@
         "cwd": "~",
         "pool": true
       },
+      "chrome": {
+        "type": "local",
+        "command": ["npx", "-y", "chrome-devtools-mcp@1.15.0", "--browserUrl=http://127.0.0.1:9222"],
+        "cwd": "~",
+        "pool": true
+      },
       "rea": {
         "type": "remote",
         "url": "http://127.0.0.1:18765/servers/rea/mcp",

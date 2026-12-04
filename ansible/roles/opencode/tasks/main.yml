@@ -22,3 +22,14 @@
   register: stow_opencode
   changed_when: stow_opencode.rc == 0
   failed_when: stow_opencode.rc != 0
+
+# The coding agents' browser MCP server reaches the lab's shared browser (on the NAS) through
+# this tunnel; see opencode/.config/systemd/user/nas-browser-tunnel.service
+- name: Keep the shared browser's tunnel running
+  become: false
+  ansible.builtin.systemd_service:
+    name: nas-browser-tunnel.service
+    scope: user
+    enabled: true
+    state: started
+    daemon_reload: true

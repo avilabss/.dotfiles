@@ -1,0 +1,15 @@
+# The lab's shared browser (homelab-setup's nas_browser): its CDP is on the NAS's loopback only,
+# so the coding agents' chrome-devtools MCP server reaches it through this tunnel on 127.0.0.1:9222.
+# The NAS's SSH forwards to that port and nothing else.
+[Unit]
+Description=SSH tunnel to the NAS's shared browser (CDP)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 127.0.0.1:9222:127.0.0.1:9222 admin@truenas.internal
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=default.target
