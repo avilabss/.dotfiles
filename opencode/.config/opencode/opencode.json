@@ -62,6 +62,15 @@
         "url": "http://127.0.0.1:18765/servers/freecad/mcp",
         "oauth": false
       },
+      "searxng": {
+        "type": "local",
+        "command": ["npx", "-y", "mcp-searxng@2.12.0"],
+        "environment": {
+          "SEARXNG_URL": "http://10.11.9.1:30080"
+        },
+        "cwd": "~",
+        "pool": true
+      },
       "rea": {
         "type": "remote",
         "url": "http://127.0.0.1:18765/servers/rea/mcp",
